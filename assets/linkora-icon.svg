@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+  <title id="title">Linkora app icon</title>
+  <desc id="desc">Paper-colored split-junction k on an oxblood background.</desc>
+  <rect width="128" height="128" rx="24" fill="#813C42"/>
+  <g transform="translate(27 18) scale(1.26)" fill="#F3F0E7">
+    <path d="M6 0H20V43L24 39L53 73H35L20 55V73H6Z"/>
+    <path d="M24 33L37 19H55L33 43Z"/>
+  </g>
+</svg>

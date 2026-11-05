@@ -17,11 +17,7 @@ internal static class AppPreferencesStore
         WriteIndented = true
     };
 
-    private static string SettingsDirectory =>
-        Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "Linkora",
-            "Local");
+    private static string SettingsDirectory => AppDataPaths.Root;
 
     private static string SettingsPath => Path.Combine(SettingsDirectory, "settings.json");
 

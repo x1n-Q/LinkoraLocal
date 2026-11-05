@@ -9,6 +9,44 @@ Add-Type -AssemblyName System.Drawing
 $assetDirectory = [System.IO.Path]::GetFullPath($OutputDirectory)
 New-Item -ItemType Directory -Force -Path $assetDirectory | Out-Null
 
+function Draw-LinkoraMark {
+  param(
+    [System.Drawing.Graphics]$Graphics,
+    [float]$X,
+    [float]$Y,
+    [float]$Height,
+    [System.Drawing.Color]$Color
+  )
+
+  $stem = [System.Drawing.PointF[]]@(
+    [System.Drawing.PointF]::new(6, 0),
+    [System.Drawing.PointF]::new(20, 0),
+    [System.Drawing.PointF]::new(20, 43),
+    [System.Drawing.PointF]::new(24, 39),
+    [System.Drawing.PointF]::new(53, 73),
+    [System.Drawing.PointF]::new(35, 73),
+    [System.Drawing.PointF]::new(20, 55),
+    [System.Drawing.PointF]::new(20, 73),
+    [System.Drawing.PointF]::new(6, 73)
+  )
+  $arm = [System.Drawing.PointF[]]@(
+    [System.Drawing.PointF]::new(24, 33),
+    [System.Drawing.PointF]::new(37, 19),
+    [System.Drawing.PointF]::new(55, 19),
+    [System.Drawing.PointF]::new(33, 43)
+  )
+
+  $brush = [System.Drawing.SolidBrush]::new($Color)
+  $state = $Graphics.Save()
+  $Graphics.TranslateTransform($X, $Y)
+  $scale = $Height / 73
+  $Graphics.ScaleTransform($scale, $scale)
+  $Graphics.FillPolygon($brush, $stem)
+  $Graphics.FillPolygon($brush, $arm)
+  $Graphics.Restore($state)
+  $brush.Dispose()
+}
+
 function New-LinkoraBitmap {
   param(
     [int]$Width,
@@ -17,61 +55,46 @@ function New-LinkoraBitmap {
     [switch]$Wordmark
   )
 
-  $bitmap = [System.Drawing.Bitmap]::new($Width, $Height)
+  $bitmap = [System.Drawing.Bitmap]::new(
+    $Width,
+    $Height,
+    [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
   $bitmap.SetResolution(96, 96)
   $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
   $graphics.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
   $graphics.TextRenderingHint = [System.Drawing.Text.TextRenderingHint]::ClearTypeGridFit
-  $graphics.Clear([System.Drawing.ColorTranslator]::FromHtml("#F3F0E7"))
 
-  $scale = [Math]::Min($Width, $Height)
-  $markSize = [Math]::Max(18, [int]($scale * 0.44))
-  $markX = if ($Wordmark) { [int]($Width * 0.12) } else { [int](($Width - $markSize) / 2) }
-  $markY = [int](($Height - $markSize) / 2)
-  $stroke = [Math]::Max(2, [int]($markSize * 0.09))
-
+  $paper = [System.Drawing.ColorTranslator]::FromHtml("#F3F0E7")
   $oxblood = [System.Drawing.ColorTranslator]::FromHtml("#813C42")
-  $olive = [System.Drawing.ColorTranslator]::FromHtml("#8B927B")
   $charcoal = [System.Drawing.ColorTranslator]::FromHtml("#282B26")
-  $pen = [System.Drawing.Pen]::new($oxblood, $stroke)
-  $pen.StartCap = [System.Drawing.Drawing2D.LineCap]::Square
-  $pen.EndCap = [System.Drawing.Drawing2D.LineCap]::Square
-  $graphics.DrawLine($pen, $markX, $markY, $markX, $markY + $markSize)
-  $graphics.DrawLine($pen, $markX, $markY + $markSize, $markX + $markSize, $markY + $markSize)
-  $dotSize = [Math]::Max(5, [int]($markSize * 0.22))
-  $dotBrush = [System.Drawing.SolidBrush]::new([System.Drawing.ColorTranslator]::FromHtml("#F3F0E7"))
-  $dotPen = [System.Drawing.Pen]::new($olive, [Math]::Max(2, [int]($stroke * 0.7)))
-  $graphics.FillEllipse(
-    $dotBrush,
-    $markX + $markSize - [int]($dotSize / 2),
-    $markY + $markSize - [int]($dotSize / 2),
-    $dotSize,
-    $dotSize)
-  $graphics.DrawEllipse(
-    $dotPen,
-    $markX + $markSize - [int]($dotSize / 2),
-    $markY + $markSize - [int]($dotSize / 2),
-    $dotSize,
-    $dotSize)
+  $graphics.Clear($paper)
 
   if ($Wordmark) {
-    $fontSize = [Math]::Max(14, [int]($Height * 0.20))
+    $markHeight = [float]($Height * 0.54)
+    $markWidth = $markHeight * 55 / 73
+    $markX = [float]($Width * 0.10)
+    $markY = [float](($Height - $markHeight) / 2)
+    Draw-LinkoraMark -Graphics $graphics -X $markX -Y $markY -Height $markHeight -Color $oxblood
+
+    $fontSize = [Math]::Max(14, [int]($Height * 0.19))
     $font = [System.Drawing.Font]::new("Segoe UI", $fontSize, [System.Drawing.FontStyle]::Bold)
     $textBrush = [System.Drawing.SolidBrush]::new($charcoal)
-    $graphics.DrawString(
-      "linkora local",
-      $font,
-      $textBrush,
-      [float]($markX + $markSize + $Width * 0.07),
-      [float](($Height - $font.Height) / 2))
-    $font.Dispose()
+    $textX = [float]($markX + $markWidth + ($Width * 0.065))
+    $textY = [float](($Height - $font.Height) / 2)
+    $graphics.DrawString("linkora", $font, $textBrush, $textX, $textY)
     $textBrush.Dispose()
+    $font.Dispose()
+  }
+  else {
+    $scale = [Math]::Min($Width, $Height)
+    $markHeight = [float]($scale * 0.66)
+    $markWidth = $markHeight * 55 / 73
+    $markX = [float](($Width - $markWidth) / 2)
+    $markY = [float](($Height - $markHeight) / 2)
+    Draw-LinkoraMark -Graphics $graphics -X $markX -Y $markY -Height $markHeight -Color $oxblood
   }
 
   $bitmap.Save($Path, [System.Drawing.Imaging.ImageFormat]::Png)
-  $dotPen.Dispose()
-  $dotBrush.Dispose()
-  $pen.Dispose()
   $graphics.Dispose()
   $bitmap.Dispose()
 }

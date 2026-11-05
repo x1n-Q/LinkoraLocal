@@ -15,8 +15,8 @@ and connects the selected app through a Linkora-managed Cloudflare Tunnel.
 [![Get it from Microsoft](https://get.microsoft.com/images/en-us%20dark.svg)](https://apps.microsoft.com/detail/9N5RQR772P5P)
 
 **[Install from Microsoft Store](https://apps.microsoft.com/detail/9N5RQR772P5P)**
-· [Manual GitHub Setup download](https://github.com/x1n-Q/LinkoraLocal/releases/download/v0.1.0/Linkora-Local-Windows-x64.exe)
-· [Release notes and checksum](https://github.com/x1n-Q/LinkoraLocal/releases/tag/v0.1.0)
+· [Manual GitHub Setup download](https://github.com/x1n-Q/LinkoraLocal/releases/download/v0.1.1/Linkora-Local-Windows-x64.exe)
+· [Release notes and checksum](https://github.com/x1n-Q/LinkoraLocal/releases/tag/v0.1.1)
 · [Linkora website](https://linkora.top/#linkora-local)
 · [Manual tunnel guide](https://linkora.top/guides/cloudflare-tunnel)
 
@@ -106,10 +106,10 @@ also search `PATH` and the standard Program Files locations.
 
 ## Verify the download
 
-The v0.1.0 Windows installer has this SHA-256 digest:
+The v0.1.1 Windows installer has this SHA-256 digest:
 
 ```text
-c8d6b4e24348ee24da7df3465a7129c8d3ff17ecc5d9d14c95a8a7922acb55d3
+845d54e5cbaeac5c2eb3e34e4d09140012bf97135cea325d3862ea6c9f748f0f
 ```
 
 Verify it in PowerShell:
@@ -119,9 +119,9 @@ Get-FileHash .\Linkora-Local-Windows-x64.exe -Algorithm SHA256
 ```
 
 The release also includes the
-[checksum file](https://github.com/x1n-Q/LinkoraLocal/releases/download/v0.1.0/Linkora-Local-Windows-x64.exe.sha256)
+[checksum file](https://github.com/x1n-Q/LinkoraLocal/releases/download/v0.1.1/Linkora-Local-Windows-x64.exe.sha256)
 and an
-[SPDX SBOM](https://github.com/x1n-Q/LinkoraLocal/releases/download/v0.1.0/Linkora-Local-Windows-x64.sbom.spdx.json).
+[SPDX SBOM](https://github.com/x1n-Q/LinkoraLocal/releases/download/v0.1.1/Linkora-Local-Windows-x64.sbom.spdx.json).
 
 ## Build from source
 

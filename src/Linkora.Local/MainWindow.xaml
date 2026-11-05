@@ -30,23 +30,14 @@
           <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
         <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-          <Grid Width="29" Height="29" Margin="0,0,11,0">
-            <Path Stroke="{StaticResource CyanBrush}"
-                  StrokeThickness="3"
-                  StrokeStartLineCap="Square"
-                  StrokeEndLineCap="Square"
-                  Data="M 5,3 L 5,22 L 22,22" />
-            <Ellipse Width="7"
-                     Height="7"
-                     HorizontalAlignment="Right"
-                     VerticalAlignment="Bottom"
-                     Fill="{StaticResource SurfaceBrush}"
-                     Stroke="{StaticResource LimeBrush}"
-                     StrokeThickness="2" />
-          </Grid>
+          <Image Width="32"
+                 Height="32"
+                 Margin="0,0,11,0"
+                 Source="{StaticResource BrandMark}"
+                 Stretch="Uniform" />
           <StackPanel>
             <TextBlock FontSize="18" FontWeight="Bold">
-              <Run Text="linkora" /><Run Text="." Foreground="{StaticResource LimeBrush}" />
+              <Run Text="linkora" />
             </TextBlock>
             <TextBlock Text="LOCAL CONNECT"
                        Foreground="{StaticResource CyanBrush}"
@@ -98,30 +89,43 @@
 
         <StackPanel Grid.Column="0">
           <Grid Margin="0,0,0,16">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="*" />
               <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <StackPanel>
-              <TextBlock Text="SMART PUBLISH"
-                         Foreground="{StaticResource CyanBrush}"
-                         FontFamily="Cascadia Mono"
-                         FontWeight="Bold"
-                         FontSize="9" />
-              <TextBlock Text="Publish from this device"
-                         Margin="0,7,0,0"
-                         FontSize="28"
-                         FontWeight="Bold" />
-              <TextBlock Text="Pick a detected local website or choose a common app profile when discovery misses your port."
-                         Margin="0,7,0,0"
-                         Foreground="{StaticResource MutedBrush}"
-                         TextWrapping="Wrap" />
-            </StackPanel>
+            <TextBlock Grid.Row="0"
+                       Grid.ColumnSpan="2"
+                       Text="SMART PUBLISH"
+                       Foreground="{StaticResource CyanBrush}"
+                       FontFamily="Cascadia Mono"
+                       FontWeight="Bold"
+                       FontSize="9" />
+            <TextBlock Grid.Row="1"
+                       Text="Publish from this device"
+                       Margin="0,7,0,0"
+                       FontSize="28"
+                       FontWeight="Bold"
+                       VerticalAlignment="Center" />
             <Button x:Name="RefreshButton"
+                    Grid.Row="1"
                     Grid.Column="1"
-                    VerticalAlignment="Bottom"
-                    Content="↻  Scan again"
+                    Margin="18,7,0,0"
+                    MinWidth="108"
+                    Padding="14,8"
+                    VerticalAlignment="Center"
+                    Content="Scan again"
                     Click="RefreshButton_Click" />
+            <TextBlock Grid.Row="2"
+                       Grid.ColumnSpan="2"
+                       Text="Pick a detected local website or choose a common app profile when discovery misses your port."
+                       Margin="0,8,0,0"
+                       Foreground="{StaticResource MutedBrush}"
+                       TextWrapping="Wrap" />
           </Grid>
 
           <Border x:Name="ScanningPanel"
@@ -672,20 +676,35 @@
           <ColumnDefinition Width="*" />
           <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
-        <Ellipse x:Name="StatusDot"
-                 Width="7"
-                 Height="7"
-                 Fill="{StaticResource MutedBrush}"
-                 VerticalAlignment="Center" />
-        <TextBlock x:Name="StatusText"
-                   Grid.Column="1"
-                   Margin="9,0,0,0"
-                   Text="Ready"
-                   Foreground="{StaticResource MutedBrush}"
-                   FontSize="11"
-                   VerticalAlignment="Center" />
+        <Border x:Name="StatusBadge"
+                Grid.Column="0"
+                Grid.ColumnSpan="2"
+                Padding="8,4"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Center"
+                Background="#F1F1EC"
+                BorderBrush="#D7D8D1"
+                BorderThickness="1"
+                CornerRadius="9">
+          <StackPanel Orientation="Horizontal">
+            <Ellipse x:Name="StatusDot"
+                     Width="8"
+                     Height="8"
+                     Fill="#7B817B"
+                     Stroke="#507B817B"
+                     StrokeThickness="1"
+                     VerticalAlignment="Center" />
+            <TextBlock x:Name="StatusText"
+                       Margin="8,0,0,0"
+                       Text="Ready"
+                       Foreground="#626861"
+                       FontSize="11"
+                       FontWeight="SemiBold"
+                       VerticalAlignment="Center" />
+          </StackPanel>
+        </Border>
         <TextBlock Grid.Column="2"
-                   Text="LINKORA LOCAL 0.1.0"
+                   Text="LINKORA LOCAL 0.1.1"
                    Foreground="#4C6380"
                    FontFamily="Cascadia Mono"
                    FontSize="8"

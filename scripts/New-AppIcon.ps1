@@ -11,25 +11,52 @@ $directory = Split-Path -Parent $resolvedPath
 New-Item -ItemType Directory -Force -Path $directory | Out-Null
 
 $size = 256
-$bitmap = [System.Drawing.Bitmap]::new($size, $size)
+$bitmap = [System.Drawing.Bitmap]::new(
+  $size,
+  $size,
+  [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
 $bitmap.SetResolution(96, 96)
 $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
 $graphics.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
-$graphics.Clear([System.Drawing.ColorTranslator]::FromHtml("#050A11"))
+$graphics.Clear([System.Drawing.Color]::Transparent)
 
-$cyan = [System.Drawing.ColorTranslator]::FromHtml("#38D6F4")
-$lime = [System.Drawing.ColorTranslator]::FromHtml("#B7FF4A")
-$background = [System.Drawing.ColorTranslator]::FromHtml("#050A11")
-$pen = [System.Drawing.Pen]::new($cyan, 24)
-$pen.StartCap = [System.Drawing.Drawing2D.LineCap]::Square
-$pen.EndCap = [System.Drawing.Drawing2D.LineCap]::Square
-$graphics.DrawLine($pen, 64, 48, 64, 190)
-$graphics.DrawLine($pen, 64, 190, 188, 190)
+$oxblood = [System.Drawing.ColorTranslator]::FromHtml("#813C42")
+$paper = [System.Drawing.ColorTranslator]::FromHtml("#F3F0E7")
+$backgroundBrush = [System.Drawing.SolidBrush]::new($oxblood)
+$markBrush = [System.Drawing.SolidBrush]::new($paper)
 
-$dotBrush = [System.Drawing.SolidBrush]::new($background)
-$dotPen = [System.Drawing.Pen]::new($lime, 14)
-$graphics.FillEllipse($dotBrush, 166, 168, 44, 44)
-$graphics.DrawEllipse($dotPen, 166, 168, 44, 44)
+$cardPath = [System.Drawing.Drawing2D.GraphicsPath]::new()
+$cardPath.AddArc(0, 0, 96, 96, 180, 90)
+$cardPath.AddArc(160, 0, 96, 96, 270, 90)
+$cardPath.AddArc(160, 160, 96, 96, 0, 90)
+$cardPath.AddArc(0, 160, 96, 96, 90, 90)
+$cardPath.CloseFigure()
+$graphics.FillPath($backgroundBrush, $cardPath)
+
+$stem = [System.Drawing.PointF[]]@(
+  [System.Drawing.PointF]::new(6, 0),
+  [System.Drawing.PointF]::new(20, 0),
+  [System.Drawing.PointF]::new(20, 43),
+  [System.Drawing.PointF]::new(24, 39),
+  [System.Drawing.PointF]::new(53, 73),
+  [System.Drawing.PointF]::new(35, 73),
+  [System.Drawing.PointF]::new(20, 55),
+  [System.Drawing.PointF]::new(20, 73),
+  [System.Drawing.PointF]::new(6, 73)
+)
+$arm = [System.Drawing.PointF[]]@(
+  [System.Drawing.PointF]::new(24, 33),
+  [System.Drawing.PointF]::new(37, 19),
+  [System.Drawing.PointF]::new(55, 19),
+  [System.Drawing.PointF]::new(33, 43)
+)
+
+$state = $graphics.Save()
+$graphics.TranslateTransform(54, 36)
+$graphics.ScaleTransform(2.52, 2.52)
+$graphics.FillPolygon($markBrush, $stem)
+$graphics.FillPolygon($markBrush, $arm)
+$graphics.Restore($state)
 
 $handle = $bitmap.GetHicon()
 try {
@@ -53,9 +80,9 @@ public static class LinkoraIconNative {
 }
 "@ -ErrorAction SilentlyContinue
   [LinkoraIconNative]::DestroyIcon($handle) | Out-Null
-  $dotPen.Dispose()
-  $dotBrush.Dispose()
-  $pen.Dispose()
+  $cardPath.Dispose()
+  $markBrush.Dispose()
+  $backgroundBrush.Dispose()
   $graphics.Dispose()
   $bitmap.Dispose()
 }

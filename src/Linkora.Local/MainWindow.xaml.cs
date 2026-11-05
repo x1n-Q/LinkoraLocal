@@ -65,6 +65,7 @@ public partial class MainWindow : Window, IDisposable
         SmartProtocolCombo.SelectedIndex = 0;
         ApiEnvironmentText.Text = _api.BaseAddress.Host;
         _cloudflared.OutputReceived += HandleCloudflaredOutput;
+        _cloudflared.UnexpectedExit += HandleCloudflaredUnexpectedExit;
         _devicePollTimer = new DispatcherTimer
         {
             Interval = TimeSpan.FromSeconds(3)
@@ -457,7 +458,7 @@ public partial class MainWindow : Window, IDisposable
 
     private async void SignOutButton_Click(object sender, RoutedEventArgs e)
     {
-        await StopPublishingAsync();
+        await StopPublishingSafelyAsync();
         try
         {
             await _api.RevokeSessionAsync();
@@ -606,6 +607,13 @@ public partial class MainWindow : Window, IDisposable
         ConnectorStateText.Text = "Preparing";
         try
         {
+            if (!TryGetSafeLoopbackServiceUrl(service.ServiceUrl, out var localServiceUrl)
+                || !await IsLocalServiceAvailableAsync(localServiceUrl))
+            {
+                throw new InvalidOperationException(
+                    "The selected local app is no longer responding. Start it and scan again.");
+            }
+
             string hostname;
             string token;
             if (CreateNewHostnameCheckBox.IsChecked == true)
@@ -619,14 +627,14 @@ public partial class MainWindow : Window, IDisposable
                 {
                     throw new InvalidOperationException("Enter a valid hostname label.");
                 }
-                var claim = await _api.ClaimHostnameAsync(pool.Id, label, service.ServiceUrl);
+                var claim = await _api.ClaimHostnameAsync(pool.Id, label, localServiceUrl);
                 if (claim.Status == "UNDER_REVIEW")
                 {
                     throw new InvalidOperationException(
                         "This hostname is awaiting a short safety review before it can be published.");
                 }
                 hostname = claim.Hostname;
-                var credential = await _api.CreateTunnelAsync(claim.Id, service.ServiceUrl);
+                var credential = await _api.CreateTunnelAsync(claim.Id, localServiceUrl);
                 token = credential.Token ?? "";
             }
             else
@@ -643,14 +651,14 @@ public partial class MainWindow : Window, IDisposable
                 hostname = subdomain.Hostname;
                 if (subdomain.ManagedTunnel is null)
                 {
-                    var credential = await _api.CreateTunnelAsync(subdomain.Id, service.ServiceUrl);
+                    var credential = await _api.CreateTunnelAsync(subdomain.Id, localServiceUrl);
                     token = credential.Token ?? "";
                 }
                 else
                 {
                     var credential = await _api.ConnectTunnelAsync(
                         subdomain.ManagedTunnel.Id,
-                        service.ServiceUrl);
+                        localServiceUrl);
                     token = credential.TunnelToken ?? "";
                 }
             }
@@ -662,7 +670,7 @@ public partial class MainWindow : Window, IDisposable
             if (_preferences.AlwaysOnEnabled)
             {
                 _preferences.Hostname = hostname;
-                _preferences.ServiceUrl = service.ServiceUrl;
+                _preferences.ServiceUrl = localServiceUrl;
                 AppPreferencesStore.Save(_preferences);
                 _resumeTimer.Start();
             }
@@ -677,6 +685,7 @@ public partial class MainWindow : Window, IDisposable
         }
         catch (Exception exception)
         {
+            AppLogger.Error("Publishing failed", exception);
             ConnectorStateText.Text = _cloudflared.IsRunning ? "Online" : "Needs attention";
             SetStatus(exception.Message, false, true);
         }
@@ -697,8 +706,7 @@ public partial class MainWindow : Window, IDisposable
                 using var response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead);
                 if ((int)response.StatusCode < 500)
                 {
-                    await Dispatcher.InvokeAsync(() =>
-                        SetStatus($"{url} is online.", true));
+                    RunOnUi(() => SetStatus($"{url} is online.", true));
                     return;
                 }
             }
@@ -710,7 +718,7 @@ public partial class MainWindow : Window, IDisposable
         }
         if (_cloudflared.IsRunning)
         {
-            await Dispatcher.InvokeAsync(() =>
+            RunOnUi(() =>
                 SetStatus("The connector is running; public edge verification is still pending."));
         }
     }
@@ -724,23 +732,49 @@ public partial class MainWindow : Window, IDisposable
     }
 
     private async void StopPublishingButton_Click(object sender, RoutedEventArgs e) =>
-        await StopPublishingAsync();
+        await StopPublishingSafelyAsync();
 
-    public async Task StopPublishingAsync(bool disableAlwaysOn = true)
+    public async Task StopPublishingSafelyAsync(bool disableAlwaysOn = true)
     {
+        try
+        {
+            await StopPublishingAsync(disableAlwaysOn);
+        }
+        catch (Exception exception)
+        {
+            AppLogger.Error("Stopping local publishing failed", exception);
+            RunOnUi(() => SetStatus(
+                "Publishing stopped, but Windows could not save every preference. "
+                + "You can safely try again.",
+                false,
+                true));
+        }
+    }
+
+    private async Task StopPublishingAsync(bool disableAlwaysOn = true)
+    {
+        Exception? preferenceError = null;
         if (disableAlwaysOn && _preferences.AlwaysOnEnabled)
         {
             _resumeTimer.Stop();
             _preferences.AlwaysOnEnabled = false;
-            AppPreferencesStore.Save(_preferences);
-            StartupRegistration.SetEnabled(false);
+            try
+            {
+                AppPreferencesStore.Save(_preferences);
+                StartupRegistration.SetEnabled(false);
+            }
+            catch (Exception exception)
+            {
+                preferenceError = exception;
+                AppLogger.Error("Disabling always-on publishing failed", exception);
+            }
             _loadingPreferences = true;
             AlwaysOnCheckBox.IsChecked = false;
             _loadingPreferences = false;
         }
 
         await _cloudflared.StopAsync();
-        await Dispatcher.InvokeAsync(() =>
+        RunOnUi(() =>
         {
             _publishedUrl = null;
             PublishedPanel.Visibility = Visibility.Collapsed;
@@ -749,7 +783,12 @@ public partial class MainWindow : Window, IDisposable
             DeviceHealthText.Text = _session is null
                 ? "Connect your account to start publishing."
                 : "Connected. Choose a local app and hostname to publish.";
-            SetStatus("Local publishing stopped.");
+            SetStatus(
+                preferenceError is null
+                    ? "Local publishing stopped."
+                    : "Local publishing stopped. Windows startup settings could not be updated.",
+                false,
+                preferenceError is not null);
             UpdatePublishButton();
         });
     }
@@ -930,7 +969,7 @@ public partial class MainWindow : Window, IDisposable
     {
         if (line.Contains("Registered tunnel connection", StringComparison.OrdinalIgnoreCase))
         {
-            Dispatcher.Invoke(() =>
+            RunOnUi(() =>
             {
                 ConnectorStateText.Text = "Online";
                 SetStatus("Secure edge connection established.", true);
@@ -938,11 +977,67 @@ public partial class MainWindow : Window, IDisposable
         }
         else if (line.Contains("error", StringComparison.OrdinalIgnoreCase))
         {
-            Dispatcher.Invoke(() =>
+            RunOnUi(() =>
             {
                 ConnectorStateText.Text = "Retrying";
                 SetStatus("The connector reported an error. Retrying automatically.");
             });
+        }
+    }
+
+    private void HandleCloudflaredUnexpectedExit(int? exitCode)
+    {
+        AppLogger.Info(
+            $"Tunnel connector exited unexpectedly"
+            + (exitCode is null ? "." : $" with code {exitCode}."));
+        RunOnUi(() =>
+        {
+            _publishedUrl = null;
+            PublishedPanel.Visibility = Visibility.Collapsed;
+            PublishButton.Visibility = Visibility.Visible;
+            ConnectorStateText.Text = _preferences.AlwaysOnEnabled ? "Retrying" : "Stopped";
+            DeviceHealthText.Text = _preferences.AlwaysOnEnabled
+                ? "The connector stopped and will reconnect automatically."
+                : "The connector stopped. Choose Publish when the local app is ready.";
+            SetStatus(
+                _preferences.AlwaysOnEnabled
+                    ? "The secure connector stopped. Automatic reconnect is waiting to retry."
+                    : "The secure connector stopped unexpectedly. You can publish again.",
+                false,
+                true);
+            if (_preferences.AlwaysOnEnabled)
+            {
+                _resumeTimer.Start();
+            }
+            UpdatePublishButton();
+        });
+    }
+
+    private void RunOnUi(Action action)
+    {
+        if (_disposed || Dispatcher.HasShutdownStarted || Dispatcher.HasShutdownFinished)
+        {
+            return;
+        }
+
+        try
+        {
+            if (Dispatcher.CheckAccess())
+            {
+                action();
+            }
+            else
+            {
+                _ = Dispatcher.BeginInvoke(action, DispatcherPriority.Normal);
+            }
+        }
+        catch (InvalidOperationException)
+        {
+            // The window is already shutting down.
+        }
+        catch (TaskCanceledException)
+        {
+            // The dispatcher finished shutting down between the checks.
         }
     }
 
@@ -963,13 +1058,83 @@ public partial class MainWindow : Window, IDisposable
         && (uri.Host.Equals("linkora.top", StringComparison.OrdinalIgnoreCase)
             || uri.Host.EndsWith(".linkora.top", StringComparison.OrdinalIgnoreCase));
 
+    private enum StatusTone
+    {
+        Neutral,
+        Info,
+        Success,
+        Warning,
+        Error
+    }
+
     private void SetStatus(string message, bool healthy = false, bool error = false)
     {
+        var tone = error
+            ? StatusTone.Error
+            : healthy
+                ? StatusTone.Success
+                : ResolveStatusTone(message);
+        var (dot, text, background, border) = tone switch
+        {
+            StatusTone.Info => ("#3478C5", "#265E9B", "#EAF2FC", "#BFD5EF"),
+            StatusTone.Success => ("#1F9D65", "#176B49", "#E8F5EE", "#B8DEC9"),
+            StatusTone.Warning => ("#D08A17", "#8A5A0A", "#FFF4D8", "#E8CF91"),
+            StatusTone.Error => ("#D1435B", "#9F243A", "#FBEAEC", "#F0BBC4"),
+            _ => ("#7B817B", "#626861", "#F1F1EC", "#D7D8D1")
+        };
+
         StatusText.Text = message;
-        StatusDot.Fill = new SolidColorBrush(
-            (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(
-                error ? "#C24157" : healthy ? "#8B927B" : "#737669"));
+        StatusDot.Fill = BrushFromHex(dot);
+        StatusDot.Stroke = BrushFromHex(dot);
+        StatusText.Foreground = BrushFromHex(text);
+        StatusBadge.Background = BrushFromHex(background);
+        StatusBadge.BorderBrush = BrushFromHex(border);
     }
+
+    private static StatusTone ResolveStatusTone(string message)
+    {
+        if (ContainsAny(message, "authorization", "browser"))
+        {
+            return StatusTone.Info;
+        }
+
+        if (ContainsAny(
+                message,
+                "waiting",
+                "retry",
+                "scanning",
+                "preparing",
+                "starting",
+                "restoring",
+                "creating",
+                "confirm",
+                "pending"))
+        {
+            return StatusTone.Warning;
+        }
+
+        if (ContainsAny(
+                message,
+                "connected",
+                "ready",
+                "found",
+                "selected",
+                "online",
+                "established",
+                "restored",
+                "enabled"))
+        {
+            return StatusTone.Success;
+        }
+
+        return StatusTone.Neutral;
+    }
+
+    private static bool ContainsAny(string value, params string[] terms) =>
+        terms.Any(term => value.Contains(term, StringComparison.OrdinalIgnoreCase));
+
+    private static SolidColorBrush BrushFromHex(string value) =>
+        new((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(value));
 
     protected override void OnClosed(EventArgs e)
     {
@@ -986,9 +1151,11 @@ public partial class MainWindow : Window, IDisposable
         _disposed = true;
         _devicePollTimer.Stop();
         _resumeTimer.Stop();
+        _cloudflared.OutputReceived -= HandleCloudflaredOutput;
+        _cloudflared.UnexpectedExit -= HandleCloudflaredUnexpectedExit;
         _api.Dispose();
         _discovery.Dispose();
-        _cloudflared.DisposeAsync().AsTask().GetAwaiter().GetResult();
+        Task.Run(async () => await _cloudflared.DisposeAsync()).GetAwaiter().GetResult();
         GC.SuppressFinalize(this);
     }
 }

@@ -23,21 +23,22 @@
     <DrawingImage x:Key="AppIcon">
       <DrawingImage.Drawing>
         <DrawingGroup ClipGeometry="M0,0 H32 V32 H0 Z">
-          <GeometryDrawing Brush="#F3F0E7" Geometry="M0,0 H32 V32 H0 Z" />
-          <GeometryDrawing Geometry="M8,6 V23 H22">
-            <GeometryDrawing.Pen>
-              <Pen Brush="{StaticResource CyanBrush}" Thickness="3"
-                   StartLineCap="Square" EndLineCap="Square" LineJoin="Miter" />
-            </GeometryDrawing.Pen>
-          </GeometryDrawing>
-          <GeometryDrawing Brush="#F3F0E7">
+          <GeometryDrawing Brush="{StaticResource CyanBrush}">
             <GeometryDrawing.Geometry>
-              <EllipseGeometry Center="23,23" RadiusX="4" RadiusY="4" />
+              <RectangleGeometry Rect="0,0,32,32" RadiusX="6" RadiusY="6" />
             </GeometryDrawing.Geometry>
-            <GeometryDrawing.Pen>
-              <Pen Brush="{StaticResource LimeBrush}" Thickness="2" />
-            </GeometryDrawing.Pen>
           </GeometryDrawing>
+          <GeometryDrawing Brush="{StaticResource CanvasBrush}"
+                           Geometry="M8,6 H12 V16 L13,15 L23,26 H18 L12,20 V26 H8 Z M14,12 L16,10 H22 L16,17 Z" />
+        </DrawingGroup>
+      </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <DrawingImage x:Key="BrandMark">
+      <DrawingImage.Drawing>
+        <DrawingGroup ClipGeometry="M0,0 H32 V32 H0 Z">
+          <GeometryDrawing Brush="{StaticResource CyanBrush}"
+                           Geometry="M8,4 H13 V17 L14.5,15.5 L27,29 H20.5 L13,21.5 V29 H8 Z M15,14 L20,9 H27 L18.5,18 Z" />
         </DrawingGroup>
       </DrawingImage.Drawing>
     </DrawingImage>
@@ -70,7 +71,9 @@
                     BorderThickness="{TemplateBinding BorderThickness}"
                     CornerRadius="8"
                     Padding="{TemplateBinding Padding}">
-              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+              <ContentPresenter HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                TextElement.Foreground="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}" />
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
@@ -89,9 +92,17 @@
     </Style>
 
     <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-      <Setter Property="Foreground" Value="#FFFFFF" />
+      <Setter Property="Foreground" Value="{StaticResource CanvasBrush}" />
       <Setter Property="Background" Value="{StaticResource CyanBrush}" />
       <Setter Property="BorderBrush" Value="{StaticResource CyanBrush}" />
+      <Setter Property="ContentTemplate">
+        <Setter.Value>
+          <DataTemplate>
+            <TextBlock Text="{Binding}"
+                       Foreground="{StaticResource CanvasBrush}" />
+          </DataTemplate>
+        </Setter.Value>
+      </Setter>
     </Style>
 
     <Style TargetType="TextBox">
