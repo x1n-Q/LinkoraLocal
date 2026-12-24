@@ -3,7 +3,6 @@ using Microsoft.Win32;
 #if WINDOWS
 using Windows.ApplicationModel;
 using System.Runtime.InteropServices;
-using System.Text;
 #endif
 
 namespace Linkora.Local.Services;
@@ -17,7 +16,7 @@ internal static class StartupRegistration
         {
             uint length = 0;
             const int NoPackageIdentity = 15700;
-            if (GetCurrentPackageFullName(ref length, null) != NoPackageIdentity)
+            if (GetCurrentPackageFullName(ref length, IntPtr.Zero) != NoPackageIdentity)
             {
                 var task = await StartupTask.GetAsync("LinkoraConnectStartup");
                 if (!enabled) { task.Disable(); return; }
@@ -35,7 +34,7 @@ internal static class StartupRegistration
     }
 #if WINDOWS
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
-    private static extern int GetCurrentPackageFullName(ref uint packageFullNameLength, StringBuilder? packageFullName);
+    private static extern int GetCurrentPackageFullName(ref uint packageFullNameLength, IntPtr packageFullName);
 #endif
 
     private static void SetUnpackagedStartup(bool enabled)
