@@ -74,7 +74,7 @@
                     <Grid ColumnDefinitions="40,*,Auto" Margin="12">
                       <Border Width="32" Height="32" CornerRadius="7" Background="#EDE3DF"><TextBlock Text="↗" Foreground="#813C42" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="18"/></Border>
                       <StackPanel Grid.Column="1" Spacing="4"><TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/><TextBlock Text="{Binding ServiceUrl}" Classes="muted"/></StackPanel>
-                      <TextBlock Grid.Column="2" Text="Select" Foreground="#813C42" VerticalAlignment="Center" Margin="12,0,0,0" FontWeight="SemiBold"/>
+                      <TextBlock Grid.Column="2" Classes="service-choice" Foreground="#813C42" VerticalAlignment="Center" Margin="12,0,0,0" FontWeight="SemiBold"/>
                     </Grid>
                   </DataTemplate></ListBox.ItemTemplate>
                 </ListBox>

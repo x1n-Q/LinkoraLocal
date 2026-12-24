@@ -87,7 +87,9 @@ internal sealed partial class PortDiscoveryService : IDisposable
         string processName;
         try
         {
-            processName = Process.GetProcessById(listener.ProcessId).ProcessName;
+            processName = listener.ProcessId > 0
+                ? Process.GetProcessById(listener.ProcessId).ProcessName
+                : "Local web app";
         }
         catch
         {

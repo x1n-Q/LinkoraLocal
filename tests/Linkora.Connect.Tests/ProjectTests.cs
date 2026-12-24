@@ -126,6 +126,23 @@ public sealed class ProjectTests
             Assert.Equal(HttpStatusCode.NotFound, (await http.GetAsync($"http://127.0.0.1:{port}{path}", TestContext.Current.CancellationToken)).StatusCode);
     }
 
+    [Fact]
+    public async Task DiscoversLocalApiWithoutCallingItTheConnectProcess()
+    {
+        using var folder = new TestFolder(); var port = FreePort();
+        folder.Write("package.json", """{"scripts":{"dev":"node server.js"}}""");
+        folder.Write("server.js", "require('node:http').createServer((q,s)=>{s.setHeader('Content-Type','application/json');s.end('{\"ok\":true}');}).listen(Number(process.env.PORT),'127.0.0.1');");
+        var project = ProjectInspector.Inspect(folder.Path);
+        await using var runner = new ProjectRunner();
+        await runner.StartAsync(project, project.Options[0], port, TestContext.Current.CancellationToken);
+        await WaitUntil(async () => await ResponseContains(port, "ok"));
+        using var discovery = new PortDiscoveryService();
+        var services = await discovery.DiscoverAsync(TestContext.Current.CancellationToken);
+        var api = Assert.Single(services, service => service.Port == port);
+        Assert.DoesNotContain("Linkora.Local", api.Name);
+        Assert.Contains(port.ToString(System.Globalization.CultureInfo.InvariantCulture), api.Name);
+    }
+
     internal static int FreePort()
     {
         var listener = new TcpListener(IPAddress.Loopback, 0); listener.Start();

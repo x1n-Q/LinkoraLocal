@@ -80,5 +80,7 @@
     <Style Selector="TextBox:pointerover /template/ Border#PART_BorderElement"><Setter Property="Background" Value="#F9F7F0"/><Setter Property="BorderBrush" Value="#D8D6CC"/></Style>
     <Style Selector="TextBox:focus /template/ Border#PART_BorderElement"><Setter Property="Background" Value="#F9F7F0"/><Setter Property="BorderBrush" Value="#813C42"/></Style>
     <Style Selector="TextBox"><Setter Property="Foreground" Value="#282B26"/><Setter Property="SelectionBrush" Value="#DCC2BD"/><Setter Property="SelectionForegroundBrush" Value="#282B26"/><Setter Property="CaretBrush" Value="#813C42"/></Style>
+    <Style Selector="TextBlock.service-choice"><Setter Property="Text" Value="Select"/></Style>
+    <Style Selector="ListBoxItem:selected TextBlock.service-choice"><Setter Property="Text" Value="✓ Selected"/></Style>
   </Application.Styles>
 </Application>
