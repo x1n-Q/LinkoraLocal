@@ -82,6 +82,7 @@ internal sealed class ProjectRunner : IAsyncDisposable
 {
     private readonly SemaphoreSlim _gate = new(1, 1);
     private Process? _process;
+    private WindowsProcessJob? _windowsJob;
     public event Action<string>? OutputReceived;
     public event Action<int>? Exited;
     public bool IsRunning { get { try { return _process is { HasExited: false }; } catch (InvalidOperationException) { return false; } } }
@@ -139,19 +140,33 @@ internal sealed class ProjectRunner : IAsyncDisposable
         try
         {
             if (IsRunning) throw new InvalidOperationException("Stop the current project before starting another one.");
+            if (OperatingSystem.IsWindows()) { _windowsJob?.Dispose(); _windowsJob = null; }
             _process?.Dispose();
             var process = new Process { StartInfo = BuildStartInfo(project, option, port), EnableRaisingEvents = true };
             process.OutputDataReceived += (_, args) => { if (args.Data is { } line) OutputReceived?.Invoke(line); };
             process.ErrorDataReceived += (_, args) => { if (args.Data is { } line) OutputReceived?.Invoke(line); };
-            process.Exited += (_, _) => { if (ReferenceEquals(_process, process)) Exited?.Invoke(process.ExitCode); };
+            WindowsProcessJob? processJob = null;
+            process.Exited += (_, _) =>
+            {
+                if (OperatingSystem.IsWindows()) processJob?.Dispose();
+                if (!ReferenceEquals(_process, process)) return;
+                try { Exited?.Invoke(process.ExitCode); } catch (InvalidOperationException) { }
+            };
             _process = process;
             try
             {
                 if (!process.Start()) throw new InvalidOperationException("The project process could not start.");
+                if (OperatingSystem.IsWindows()) _windowsJob = processJob = WindowsProcessJob.Attach(process);
                 process.BeginOutputReadLine();
                 process.BeginErrorReadLine();
             }
-            catch { _process = null; process.Dispose(); throw; }
+            catch
+            {
+                _process = null;
+                if (OperatingSystem.IsWindows()) { _windowsJob?.Dispose(); _windowsJob = null; }
+                try { if (!process.HasExited) process.Kill(entireProcessTree: true); } catch (InvalidOperationException) { }
+                process.Dispose(); throw;
+            }
         }
         finally { _gate.Release(); }
     }
@@ -163,13 +178,17 @@ internal sealed class ProjectRunner : IAsyncDisposable
         {
             var process = _process;
             _process = null;
+            if (OperatingSystem.IsWindows()) { _windowsJob?.Dispose(); _windowsJob = null; }
             if (process is null) return;
             try
             {
                 if (!process.HasExited)
                 {
                     process.Kill(entireProcessTree: true);
-                    await process.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(10));
+                    // WaitForExitAsync additionally waits for inherited stdout handles;
+                    // those handles can remain open after npm's parent exits on Windows.
+                    if (!await Task.Run(() => process.WaitForExit(10000)))
+                        throw new TimeoutException("The project did not stop within ten seconds.");
                 }
             }
             catch (InvalidOperationException) { }

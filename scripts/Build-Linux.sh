@@ -15,7 +15,7 @@ cp "$ROOT/packaging/top.linkora.Connect.desktop" "$BUILD/publish/"
 chmod +x "$BUILD/publish/Linkora.Local" "$BUILD/publish/cloudflared"
 tar -czf "$OUT/Linkora-Connect-Linux-x64-$VERSION.tar.gz" -C "$BUILD/publish" .
 cp -a "$BUILD/publish/." "$BUILD/deb/opt/linkora-connect/"
-ln -s /opt/linkora-connect/Linkora.Local "$BUILD/deb/usr/bin/linkora-connect"
+ln -sfn /opt/linkora-connect/Linkora.Local "$BUILD/deb/usr/bin/linkora-connect"
 cp "$ROOT/packaging/top.linkora.Connect.desktop" "$BUILD/deb/usr/share/applications/"
 cp "$ROOT/src/Linkora.Local/Assets/linkora.png" "$BUILD/deb/usr/share/icons/hicolor/128x128/apps/top.linkora.Connect.png"
 cat > "$BUILD/deb/DEBIAN/control" <<CONTROL

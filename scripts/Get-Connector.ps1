@@ -6,7 +6,10 @@ $ErrorActionPreference = "Stop"
 $config = Get-Content -Raw (Join-Path $PSScriptRoot "../packaging/connectors.json") | ConvertFrom-Json
 $asset = $config.$Runtime
 New-Item -ItemType Directory -Force -Path (Split-Path -Parent ([IO.Path]::GetFullPath($OutputPath))) | Out-Null
-Invoke-WebRequest -Uri "https://github.com/cloudflare/cloudflared/releases/download/$($config.version)/$($asset.asset)" -OutFile $OutputPath
+$cached = (Test-Path -LiteralPath $OutputPath) -and ((Get-FileHash -Algorithm SHA256 -LiteralPath $OutputPath).Hash.ToLowerInvariant() -eq $asset.sha256)
+if (-not $cached) {
+  Invoke-WebRequest -Uri "https://github.com/cloudflare/cloudflared/releases/download/$($config.version)/$($asset.asset)" -OutFile $OutputPath
+}
 $actual = (Get-FileHash -Algorithm SHA256 -LiteralPath $OutputPath).Hash.ToLowerInvariant()
 if ($actual -ne $asset.sha256) { Remove-Item -LiteralPath $OutputPath; throw "Cloudflare connector checksum mismatch." }
 if ($Runtime -eq "win-x64" -and $IsWindows) {
