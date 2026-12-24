@@ -84,6 +84,8 @@ not launch project commands after reboot.
 - **Stop publishing** stops the connector and disables automatic reconnect.
 - **Stop project** stops publishing and the project process tree Connect started.
 - **Quit** stops Connect's project and connector processes.
+- The Store package uses Windows StartupTask, disabled until you opt in. Windows
+  Settings or organization policies can override startup permission.
 - On Windows, closing the window with startup/reconnect enabled keeps the app
   in the tray. Use Quit to exit completely.
 - On Linux, minimize the window to keep publishing. Closing it exits, so the app

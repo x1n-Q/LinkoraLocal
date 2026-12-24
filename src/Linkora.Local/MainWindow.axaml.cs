@@ -237,7 +237,7 @@ public partial class MainWindow : Window, IAsyncDisposable
         var services = await _discovery.DiscoverAsync(_lifetime.Token);
         ServicesCombo.ItemsSource = services;
         ServicesCombo.IsVisible = services.Count > 0;
-        if (services.Count > 0) ServicesCombo.SelectedIndex = 0;
+        ServicesCombo.SelectedIndex = -1;
         SetStatus(services.Count > 0 ? $"Found {services.Count} local web services. Choose the app you want." : "No local web services found. Run your project or enter its URL.");
     });
     private void Service_Changed(object? sender, SelectionChangedEventArgs e)
@@ -262,7 +262,17 @@ public partial class MainWindow : Window, IAsyncDisposable
             catch (LinkoraApiException exception) when (exception.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
             { await Task.Run(CredentialStore.Delete); _api.SetAccessToken(null); _hasToken = false; SetStatus("Your device sign-in expired. Connect your account again."); }
         });
-        if (_preferences.AlwaysOnEnabled) { _resumeTimer.Start(); await ResumePublishingAsync(); }
+        if (_preferences.AlwaysOnEnabled)
+        {
+            try { await StartupRegistration.SetEnabledAsync(true); }
+            catch (Exception exception)
+            {
+                _preferences.AlwaysOnEnabled = false;
+                _loading = true; AlwaysOnCheck.IsChecked = false; _loading = false;
+                ShowError("Automatic startup needs attention: " + exception.Message);
+            }
+            if (_preferences.AlwaysOnEnabled) { _resumeTimer.Start(); await ResumePublishingAsync(); }
+        }
     }
     private async void Account_Click(object? sender, RoutedEventArgs e) => await PerformAsync(async () =>
     {
@@ -419,7 +429,7 @@ public partial class MainWindow : Window, IAsyncDisposable
         {
             _resumeTimer.Stop(); _preferences.AlwaysOnEnabled = false;
             _loading = true; AlwaysOnCheck.IsChecked = false; _loading = false;
-            try { StartupRegistration.SetEnabled(false); AppPreferencesStore.Save(_preferences); }
+            try { await StartupRegistration.SetEnabledAsync(false); AppPreferencesStore.Save(_preferences); }
             catch (Exception exception) { saveError = exception; AppLogger.Error("Saving stopped publishing preferences", exception); }
         }
         UpdateControls();
@@ -430,15 +440,14 @@ public partial class MainWindow : Window, IAsyncDisposable
     private async void AlwaysOn_Changed(object? sender, RoutedEventArgs e)
     {
         if (_loading) return;
-        await PerformAsync(() =>
+        await PerformAsync(async () =>
         {
             var enabled = AlwaysOnCheck.IsChecked == true;
-            try { StartupRegistration.SetEnabled(enabled); }
+            try { await StartupRegistration.SetEnabledAsync(enabled); }
             catch { _loading = true; AlwaysOnCheck.IsChecked = _preferences.AlwaysOnEnabled; _loading = false; throw; }
             _preferences.AlwaysOnEnabled = enabled; AppPreferencesStore.Save(_preferences);
             if (enabled) _resumeTimer.Start(); else _resumeTimer.Stop();
             SetStatus(enabled ? "Startup and automatic reconnection enabled. Project commands still require Run project." : "Startup and automatic reconnection disabled.");
-            return Task.CompletedTask;
         });
     }
     private async Task ResumePublishingAsync()

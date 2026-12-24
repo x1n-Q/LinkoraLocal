@@ -2,8 +2,9 @@
 <Package
   xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap5="http://schemas.microsoft.com/appx/manifest/uap/windows10/5"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
-  IgnorableNamespaces="uap rescap">
+  IgnorableNamespaces="uap uap5 rescap">
   <Identity
     Name="__IDENTITY_NAME__"
     Publisher="__PUBLISHER__"
@@ -41,6 +42,11 @@
           ShortName="Linkora Connect" />
         <uap:SplashScreen Image="Assets\SplashScreen.png" BackgroundColor="#F3F0E7" />
       </uap:VisualElements>
+      <Extensions>
+        <uap5:Extension Category="windows.startupTask" Executable="Linkora.Local.exe" EntryPoint="Windows.FullTrustApplication">
+          <uap5:StartupTask TaskId="LinkoraConnectStartup" Enabled="false" DisplayName="Linkora Connect" />
+        </uap5:Extension>
+      </Extensions>
     </Application>
   </Applications>
   <Capabilities>

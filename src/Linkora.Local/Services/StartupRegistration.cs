@@ -1,11 +1,44 @@
 using System.Diagnostics.CodeAnalysis;
 using Microsoft.Win32;
+#if WINDOWS
+using Windows.ApplicationModel;
+using System.Runtime.InteropServices;
+using System.Text;
+#endif
 
 namespace Linkora.Local.Services;
 
 internal static class StartupRegistration
 {
-    public static void SetEnabled(bool enabled)
+    public static async Task SetEnabledAsync(bool enabled)
+    {
+#if WINDOWS
+        if (OperatingSystem.IsWindows())
+        {
+            uint length = 0;
+            const int NoPackageIdentity = 15700;
+            if (GetCurrentPackageFullName(ref length, null) != NoPackageIdentity)
+            {
+                var task = await StartupTask.GetAsync("LinkoraConnectStartup");
+                if (!enabled) { task.Disable(); return; }
+                var state = await task.RequestEnableAsync();
+                if (state is not (StartupTaskState.Enabled or StartupTaskState.EnabledByPolicy))
+                    throw new InvalidOperationException("Enable Linkora Connect under Windows Settings → Apps → Startup, then try again. Windows may have disabled startup for this app or by policy.");
+                using var legacy = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run", writable: true);
+                legacy?.DeleteValue("Linkora Local", throwOnMissingValue: false);
+                return;
+            }
+        }
+#endif
+        SetUnpackagedStartup(enabled);
+        await Task.CompletedTask;
+    }
+#if WINDOWS
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetCurrentPackageFullName(ref uint packageFullNameLength, StringBuilder? packageFullName);
+#endif
+
+    private static void SetUnpackagedStartup(bool enabled)
     {
         var executable = Environment.GetEnvironmentVariable("APPIMAGE") ?? Environment.ProcessPath;
         if (string.IsNullOrWhiteSpace(executable)) throw new InvalidOperationException("The application executable could not be found.");
