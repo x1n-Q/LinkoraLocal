@@ -14,7 +14,7 @@ internal sealed class LinkoraApiClient : IDisposable
         PropertyNameCaseInsensitive = true
     };
 
-    public LinkoraApiClient()
+    public LinkoraApiClient(HttpMessageHandler? handler = null)
     {
 #if DEBUG
         var configured = Environment.GetEnvironmentVariable("LINKORA_API_URL");
@@ -24,7 +24,7 @@ internal sealed class LinkoraApiClient : IDisposable
 #else
         const string baseUrl = "https://api.linkora.top";
 #endif
-        _http = new HttpClient(new SocketsHttpHandler
+        _http = new HttpClient(handler ?? new SocketsHttpHandler
         {
             AutomaticDecompression = DecompressionMethods.All,
             PooledConnectionLifetime = TimeSpan.FromMinutes(5)
@@ -35,7 +35,7 @@ internal sealed class LinkoraApiClient : IDisposable
         };
         _http.DefaultRequestHeaders.Accept.Add(
             new MediaTypeWithQualityHeaderValue("application/json"));
-        _http.DefaultRequestHeaders.UserAgent.ParseAdd("Linkora-Local/0.1.1");
+        _http.DefaultRequestHeaders.UserAgent.ParseAdd("Linkora-Connect/0.2.1");
     }
 
     public Uri BaseAddress => _http.BaseAddress!;
@@ -51,7 +51,7 @@ internal sealed class LinkoraApiClient : IDisposable
         SendAsync<StartDeviceData>(
             HttpMethod.Post,
             "/api/desktop/device/start",
-            new { clientName = $"{Environment.MachineName} · Linkora Local" },
+            new { clientName = $"{Environment.MachineName} · Linkora Connect" },
             cancellationToken);
 
     public Task<DeviceTokenData> PollDeviceAsync(

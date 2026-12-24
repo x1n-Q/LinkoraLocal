@@ -25,6 +25,14 @@ internal static class AppDataPaths
                 }
             }
 
+            if (!OperatingSystem.IsWindows())
+            {
+                var dataHome = Environment.GetEnvironmentVariable("XDG_DATA_HOME");
+                return Path.Combine(string.IsNullOrWhiteSpace(dataHome) || !Path.IsPathRooted(dataHome)
+                    ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local", "share")
+                    : dataHome, "linkora-connect");
+            }
+            // Retain the existing Store app's preferences during Windows upgrades.
             return Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "Linkora",

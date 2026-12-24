@@ -5,6 +5,7 @@ namespace Linkora.Local.Services;
 
 internal sealed class AppPreferences
 {
+    public bool UseProjectRunner { get; set; }
     public bool AlwaysOnEnabled { get; set; }
     public string? Hostname { get; set; }
     public string? ServiceUrl { get; set; }

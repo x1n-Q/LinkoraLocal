@@ -1,226 +1,166 @@
-# Linkora Local
+# Linkora Connect
 
-[![Build](https://github.com/x1n-Q/LinkoraLocal/actions/workflows/build.yml/badge.svg)](https://github.com/x1n-Q/LinkoraLocal/actions/workflows/build.yml)
-[![CodeQL](https://github.com/x1n-Q/LinkoraLocal/actions/workflows/codeql.yml/badge.svg)](https://github.com/x1n-Q/LinkoraLocal/actions/workflows/codeql.yml)
-[![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-32d8ff)](https://apps.microsoft.com/detail/9N5RQR772P5P)
-[![License: MIT](https://img.shields.io/badge/License-MIT-c9ff54.svg)](LICENSE)
+**Your local projects, online.**
 
-Publish a localhost website through a short Linkora hostname—without router
-port forwarding or a public inbound firewall rule.
+Linkora Connect is the next version of **Linkora Local**: an open-source desktop
+app for **Linux and Windows**. Choose a project folder, run it locally, and
+publish it through a Linkora managed Cloudflare Tunnel without router port forwarding.
 
-Linkora Local is an open-source Windows application that discovers local HTTP
-services, lets you pick a Smart Publish profile when discovery misses a port,
-and connects the selected app through a Linkora-managed Cloudflare Tunnel.
+The existing Windows Store product remains [9N5RQR772P5P](https://apps.microsoft.com/detail/9N5RQR772P5P).
+Version 0.2.1 is the cross-platform update; the listing changes name after the
+publisher reserves **Linkora Connect** and submits the new Windows package.
 
-[![Get it from Microsoft](https://get.microsoft.com/images/en-us%20dark.svg)](https://apps.microsoft.com/detail/9N5RQR772P5P)
+## Choose your mode
 
-**[Install from Microsoft Store](https://apps.microsoft.com/detail/9N5RQR772P5P)**
-· [Manual GitHub Setup download](https://github.com/x1n-Q/LinkoraLocal/releases/download/v0.1.1/Linkora-Local-Windows-x64.exe)
-· [Release notes and checksum](https://github.com/x1n-Q/LinkoraLocal/releases/tag/v0.1.1)
-· [Linkora website](https://linkora.top/#linkora-local)
-· [Manual tunnel guide](https://linkora.top/guides/cloudflare-tunnel)
+**Simple** is the default: it shows running localhost web apps. Select an app,
+confirm its local URL, then continue to Publish online. You can also enter a
+loopback URL manually. This mode does not start a project process.
 
-The Microsoft Store package is the recommended installation and update path.
-The separate GitHub Setup executable remains available for manual installation;
-because that standalone installer is not code-signed by Linkora, Windows
-SmartScreen may display an **Unknown publisher** warning. Verify its published
-SHA-256 checksum or build the app from source before using that alternative.
+**Project runner** adds folder selection, a run-command picker, Run/Stop, and
+project output. Change modes using the switch at the top; both share the same
+account and publishing controls. Switching to Simple does not stop a running
+project: a visible notice links back to its controls. Your mode preference is
+remembered. Optional `--simple` and `--runner` arguments choose the launch mode.
 
-## How it works
+## Run a project
 
-```text
-Local app selected      Select a hostname       Publish from this device
-127.0.0.1:5173     →    portfolio.nx1.lol  →    Cloudflare edge
+1. Choose **Project runner → Choose folder**, or paste a folder path and click **Load folder**.
+2. Select your project. Connect detects commands from these files:
+
+   | Project | Detected file | Runtime needed |
+   |---|---|---|
+   | Node.js, Next.js, Vite and similar | `package.json` scripts | Node.js and npm |
+   | ASP.NET Core | Web SDK `.csproj` in the selected folder | Matching .NET SDK |
+   | Django | `manage.py` | Python 3 and project dependencies |
+   | Laravel | `artisan` | PHP and project dependencies |
+   | PHP | `index.php` | PHP |
+   | Static website | `index.html` | Python 3 |
+
+3. Review the command and local port, then press **Run project**.
+4. Use **Open locally** to check the app. Project output appears under
+   **Activity & settings**.
+5. Choose **Publish online**, connect your Linkora account in the browser,
+   and select or reserve a managed-tunnel hostname.
+6. Press **Publish online**. The app checks public HTTPS readiness separately
+   from whether the connector process has started.
+
+Connect does not install dependencies, run a script on folder selection, or
+run project commands automatically at login. Install dependencies using your
+normal development tools first. Run executes the selected project's own code.
+Choose projects you trust.
+
+A dependency-free Node example is included in [`samples/hello-linkora`](samples/hello-linkora).
+Choose that folder and press Run; it does not need `npm install`.
+
+## Connect an app that is already running
+
+Enter its loopback HTTP/HTTPS URL under **Connect a local app**, or select
+**Find running apps**. Then continue to Publish online. Only loopback origins
+on ports 1024–65535 are accepted. Common database, SSH, mail, and desktop ports
+are excluded from discovery.
+
+The generic static website server blocks dotfiles, private file types,
+directory listing, and paths outside the chosen folder. Framework development
+servers retain their own file-serving rules; review what your app serves before
+making it public.
+
+## Downloads and requirements
+
+- **Windows:** Microsoft Store MSIX, or the portable preview ZIP from the
+  [GitHub Actions packages workflow](https://github.com/x1n-Q/LinkoraLocal/actions/workflows/desktop-build.yml).
+- **Linux:** x64 `.deb` and portable `.tar.gz` from the same workflow. Flathub
+  and Snap Store publication are future distribution steps.
+- Supported initial Linux baseline: Ubuntu 22.04/24.04 x64 or compatible systems
+  with the dependencies in the Debian package; broader distributions require testing.
+- Windows 10 22H2 or Windows 11 x64; packaged .NET runtime is included.
+- Runtime dependencies for *your project* are separate from the app's bundled runtime.
+
+For a Debian-family system:
+
+```sh
+sudo apt install ./Linkora-Connect-Linux-x64-0.2.1.deb
+linkora-connect
 ```
 
-1. Install and open Linkora Local on Windows.
-2. Start your website on `localhost`.
-3. Choose **Connect account**. Approval happens on `linkora.top` in your
-   browser; your password never enters the desktop app.
-4. Select a detected local service or choose a Smart Publish profile such as
-   Next.js, Vite, Laravel, WordPress/Docker, or a custom loopback port.
-5. Select an available Linkora hostname.
-6. Choose **Publish from this device**.
+For the portable Linux build, extract it and run `./Linkora.Local` from the
+extracted directory. The executable retains its legacy internal name to keep
+Windows upgrades compatible. Install required system libraries if they are
+missing; the portable archive does not install OS packages.
 
-The public hostname remains reachable while the local website, Linkora Local,
-and the computer are running. This is intended for development, previews, home
-labs, and self-hosted services—not as a replacement for an always-running
-production server.
+## Startup and stopping
 
-## Smart Publish
+**Activity & settings → Start at sign-in and reconnect my last hostname** is
+optional. It reconnects only after the saved local origin is reachable. It does
+not launch project commands after reboot.
 
-Smart Publish gives beginners a fallback when automatic discovery does not find
-their app. The app includes profiles for common local development ports:
+- **Stop publishing** stops the connector and disables automatic reconnect.
+- **Stop project** stops publishing and the project process tree Connect started.
+- **Quit** stops Connect's project and connector processes.
+- The Store package uses Windows StartupTask, disabled until you opt in. Windows
+  Settings or organization policies can override startup permission.
+- On Windows, closing the window with startup/reconnect enabled keeps the app
+  in the tray. Use Quit to exit completely.
+- On Linux, minimize the window to keep publishing. Closing it exits, so the app
+  cannot become invisible on desktops without a tray host.
+- A powered-off or sleeping computer cannot serve its local website.
 
-- Next.js / Node: `http://127.0.0.1:3000`
-- Vite / React: `http://127.0.0.1:5173`
-- Laravel / PHP: `http://127.0.0.1:8000`
-- WordPress / Docker: `http://127.0.0.1:8080`
-- Custom local port: any safe loopback HTTP or HTTPS port from 1024 to 65535
+## Credentials and upgrade compatibility
 
-The selected target appears in the device health card before publishing, so the
-user can confirm exactly what will be exposed through the managed tunnel.
+Browser authorization uses a matching short code; passwords never enter the app.
+Device credentials are stored in Windows Credential Manager or the Linux
+Freedesktop Secret Service (for example GNOME Keyring or a compatible KDE Wallet).
+If saving to a Linux keyring is unavailable, sign-in can be used for that session
+only. No plaintext credential file is created.
 
-## Trust model
+The Windows Store identity, `LinkoraLocal` application ID, `Linkora.Local.exe`,
+Credential Manager target, and Windows preferences path are preserved. Only the
+user-visible product name changes. A renamed package must match a reserved
+Partner Center name before submission. See [the Store update guide](docs/MICROSOFT-STORE-UPDATE.md).
 
-- Account approval happens in the system browser. Linkora Local never receives
-  the account password.
-- The browser shows a short code that must match the desktop application.
-- The resulting device token is revocable, expires after 30 days, and is stored
-  in Windows Credential Manager.
-- Tunnel credentials are kept in memory and are never written to application
-  settings or logs.
-- Database, SSH, mail, remote desktop, Docker, and other sensitive ports are
-  excluded from discovery.
-- No router port forwarding or public inbound firewall rule is required.
-- No analytics or telemetry is collected by the client.
+## Develop from Linux
 
-See [SECURITY.md](SECURITY.md) and [PRIVACY.md](PRIVACY.md) for the complete
-security and data-handling model.
+Install .NET SDK 10 and run:
 
-## Always-on mode
-
-Enable **Always on while this PC is on** before publishing. Linkora Local then:
-
-- starts hidden after the Windows user signs in;
-- waits for the saved loopback web service to become reachable;
-- requests a fresh, short-lived tunnel credential from Linkora;
-- restores the last published managed-tunnel hostname; and
-- retries automatically if the local service or connector starts late.
-
-The computer and the local website process must both be running. Linkora Local
-cannot keep a home-hosted site online while the computer is shut down. Configure
-the website itself as a Windows startup task or service if it must return after
-a reboot.
-
-## Requirements
-
-- Windows 10 version 1809 or later, or Windows 11
-- x64 processor
-- A Linkora member account
-- An available managed-tunnel hostname slot
-
-The GitHub Setup release is self-contained: it includes the required .NET
-runtime and an official Cloudflare-signed `cloudflared.exe`. Development builds
-also search `PATH` and the standard Program Files locations.
-
-## Verify the download
-
-The v0.1.1 Windows installer has this SHA-256 digest:
-
-```text
-845d54e5cbaeac5c2eb3e34e4d09140012bf97135cea325d3862ea6c9f748f0f
+```sh
+dotnet run --project src/Linkora.Local/Linkora.Local.csproj
 ```
 
-Verify it in PowerShell:
+Debug builds support `LINKORA_API_URL` for a local API. Release builds use
+`https://api.linkora.top`. `LINKORA_LOCAL_DATA_DIR` is an optional data-directory
+override intended for testing. Application settings contain no access token.
 
-```powershell
-Get-FileHash .\Linkora-Local-Windows-x64.exe -Algorithm SHA256
+Build and test:
+
+```sh
+pwsh -NoProfile -File scripts/Test-Source.ps1
+dotnet test tests/Linkora.Connect.Tests/Linkora.Connect.Tests.csproj -c Release -r linux-x64
 ```
 
-The release also includes the
-[checksum file](https://github.com/x1n-Q/LinkoraLocal/releases/download/v0.1.1/Linkora-Local-Windows-x64.exe.sha256)
-and an
-[SPDX SBOM](https://github.com/x1n-Q/LinkoraLocal/releases/download/v0.1.1/Linkora-Local-Windows-x64.sbom.spdx.json).
+On a machine with limited disk space, put generated build output in temporary storage:
 
-## Build from source
-
-Install the .NET 8 SDK, then run:
-
-```powershell
-dotnet build src\Linkora.Local\Linkora.Local.csproj -c Release
+```sh
+dotnet test tests/Linkora.Connect.Tests/Linkora.Connect.Tests.csproj -c Release -r linux-x64 --artifacts-path /tmp/linkora-connect-build
 ```
 
-The production API is used by default. To use a local API:
+Build Linux packages with `./scripts/Build-Linux.sh 0.2.1` (requires PowerShell 7
+and dpkg-deb). Set `LINKORA_ARTIFACTS_DIR` and `LINKORA_BUILD_DIR` to choose output
+and temporary build locations. The workflow builds Windows packages on a hosted
+Windows runner; a Windows installation is not required on your development PC.
 
-```powershell
-$env:LINKORA_API_URL = "http://127.0.0.1:4000"
-dotnet run --project src\Linkora.Local\Linkora.Local.csproj -c Debug
-```
+## Release checks
 
-The API override is available only in Debug builds. Release builds are pinned
-to `https://api.linkora.top`.
+[QA checklist](docs/QA.md) covers clean install, the existing Store upgrade path,
+project run/stop, browser consent, public HTTPS, tray behavior, and reconnection.
+Automated tests cover portable project detection, URL validation, process-tree
+cleanup, static-server file restrictions, and the desktop UI. They do not replace
+an interactive Store upgrade check or a real signed-in tunnel test.
 
-Run the build, analyzer, and source-secret checks:
-
-```powershell
-.\scripts\Test-Source.ps1
-```
-
-## Windows Setup release
-
-The release script creates a self-contained Windows 10/11 x64 Setup executable.
-It does not require a separate .NET installation and bundles an official,
-Authenticode-signed `cloudflared.exe`.
-
-Install Inno Setup 6, install the official Cloudflare connector, then build:
-
-```powershell
-winget install --id JRSoftware.InnoSetup --exact
-winget install --id Cloudflare.cloudflared --exact
-.\scripts\Build-Installer.ps1
-```
-
-The release artifacts are written to `artifacts/`:
-
-- `Linkora-Local-Windows-x64.exe`
-- `Linkora-Local-Windows-x64.exe.sha256`
-- `Linkora-Local-Windows-x64.sbom.spdx.json`
-
-The build refuses an unsigned or non-Cloudflare connector and scans the source,
-application executable, and final installer for secret-like material.
-
-## Contributing
-
-Bug reports and focused pull requests are welcome. Read
-[CONTRIBUTING.md](CONTRIBUTING.md) before submitting a change. Report security
-issues privately as described in [SECURITY.md](SECURITY.md).
-
-## Microsoft Store
-
-Linkora Local is available free for Windows 10 and Windows 11:
-
-- [Install Linkora Local from Microsoft Store](https://apps.microsoft.com/detail/9N5RQR772P5P)
-- Store product ID: `9N5RQR772P5P`
-
-The Store package is signed and distributed by Microsoft and receives updates
-through Microsoft Store.
-
-### Building a Store package
-
-1. Reserve **Linkora Local** in Microsoft Partner Center.
-2. Copy the package name, publisher, and publisher display name exactly from
-   the Partner Center **Product identity** page.
-3. Supply a trusted official `cloudflared.exe`.
-4. Build the MSIX:
-
-```powershell
-.\scripts\Build-MSIX.ps1 `
-  -IdentityName "YOUR_PARTNER_CENTER_PACKAGE_NAME" `
-  -Publisher "CN=YOUR_PARTNER_CENTER_PUBLISHER" `
-  -PublisherDisplayName "YOUR_PARTNER_CENTER_DISPLAY_NAME" `
-  -CloudflaredPath "C:\Program Files (x86)\cloudflared\cloudflared.exe"
-```
-
-The package is written to `artifacts/`. Partner Center signs the accepted Store
-package. Direct sideloading requires a matching certificate trusted by the
-test computer.
-
-## Linkora API integration
-
-The hosted Linkora service provides:
-
-- a ten-minute device authorization code;
-- a browser approval page;
-- a revocable desktop access token;
-- hostname and domain-pool information;
-- managed tunnel creation and reconnection.
-
-The desktop token is restricted server-side to the member workspace, tunnel
-creation, analytics reads, and Linkora Local endpoints. It cannot access the
-admin API or delete a hostname.
+The Cloudflare connector is pinned in [`packaging/connectors.json`](packaging/connectors.json).
+Downloads are verified against the pinned SHA-256; Windows builds additionally
+verify Cloudflare's Authenticode signature.
 
 ## License
 
-Linkora Local is released under the [MIT License](LICENSE). `cloudflared` is a
-separate Cloudflare project and is subject to its own license and notices.
+MIT. Avalonia and cloudflared are separate projects with their own licenses.
+See [third-party notices](THIRD_PARTY_NOTICES.md), [privacy](PRIVACY.md), and
+[security reporting](SECURITY.md).

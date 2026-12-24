@@ -40,6 +40,7 @@ internal static class CredentialStore
 
     public static void Save(string token)
     {
+        if (!OperatingSystem.IsWindows()) { LinuxCredentialStore.Save(token); return; }
         var bytes = Encoding.Unicode.GetBytes(token);
         var blob = Marshal.AllocCoTaskMem(bytes.Length);
         try
@@ -71,6 +72,7 @@ internal static class CredentialStore
 
     public static string? Read()
     {
+        if (!OperatingSystem.IsWindows()) return LinuxCredentialStore.Read();
         if (!CredRead(TargetName, CredentialTypeGeneric, 0, out var pointer))
         {
             return null;
@@ -93,6 +95,7 @@ internal static class CredentialStore
 
     public static void Delete()
     {
+        if (!OperatingSystem.IsWindows()) { LinuxCredentialStore.Delete(); return; }
         CredDelete(TargetName, CredentialTypeGeneric, 0);
     }
 }

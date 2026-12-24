@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Linkora Connect
+Comment=Run local projects and connect them to a secure hostname
+Exec=linkora-connect
+Icon=top.linkora.Connect
+Terminal=false
+Categories=Development;
+StartupWMClass=Linkora.Local

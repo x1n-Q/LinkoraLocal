@@ -1,34 +1,68 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.Win32;
+#if WINDOWS
+using Windows.ApplicationModel;
+using System.Runtime.InteropServices;
+#endif
 
 namespace Linkora.Local.Services;
 
 internal static class StartupRegistration
 {
-    private const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    private const string ValueName = "Linkora Local";
-
-    public static void SetEnabled(bool enabled)
+    public static async Task SetEnabledAsync(bool enabled)
     {
-        using var key = Registry.CurrentUser.CreateSubKey(RunKeyPath, writable: true)
-                        ?? throw new InvalidOperationException(
-                            "Windows startup settings could not be opened.");
-
-        if (!enabled)
+#if WINDOWS
+        if (OperatingSystem.IsWindows())
         {
-            key.DeleteValue(ValueName, throwOnMissingValue: false);
+            uint length = 0;
+            const int NoPackageIdentity = 15700;
+            if (GetCurrentPackageFullName(ref length, IntPtr.Zero) != NoPackageIdentity)
+            {
+                var task = await StartupTask.GetAsync("LinkoraConnectStartup");
+                if (!enabled) { task.Disable(); return; }
+                var state = await task.RequestEnableAsync();
+                if (state is not (StartupTaskState.Enabled or StartupTaskState.EnabledByPolicy))
+                    throw new InvalidOperationException("Enable Linkora Connect under Windows Settings → Apps → Startup, then try again. Windows may have disabled startup for this app or by policy.");
+                using var legacy = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run", writable: true);
+                legacy?.DeleteValue("Linkora Local", throwOnMissingValue: false);
+                return;
+            }
+        }
+#endif
+        SetUnpackagedStartup(enabled);
+        await Task.CompletedTask;
+    }
+#if WINDOWS
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetCurrentPackageFullName(ref uint packageFullNameLength, IntPtr packageFullName);
+#endif
+
+    private static void SetUnpackagedStartup(bool enabled)
+    {
+        var executable = Environment.GetEnvironmentVariable("APPIMAGE") ?? Environment.ProcessPath;
+        if (string.IsNullOrWhiteSpace(executable)) throw new InvalidOperationException("The application executable could not be found.");
+        if (OperatingSystem.IsWindows())
+        {
+            using var key = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run", writable: true)
+                ?? throw new InvalidOperationException("Startup settings could not be opened.");
+            if (enabled) key.SetValue("Linkora Local", $"\"{executable}\" --background", RegistryValueKind.String);
+            else key.DeleteValue("Linkora Local", throwOnMissingValue: false);
             return;
         }
+        var config = Environment.GetEnvironmentVariable("XDG_CONFIG_HOME");
+        if (string.IsNullOrWhiteSpace(config) || !Path.IsPathRooted(config))
+            config = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".config");
+        var path = Path.Combine(config, "autostart", "top.linkora.Connect.desktop");
+        if (!enabled) { File.Delete(path); return; }
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, "[Desktop Entry]\nType=Application\nName=Linkora Connect\nExec=" + EscapeExec(executable) + " --background\nTerminal=false\nX-GNOME-Autostart-enabled=true\n");
+    }
 
-        var executable = Environment.ProcessPath;
-        if (string.IsNullOrWhiteSpace(executable))
-        {
-            throw new InvalidOperationException(
-                "Linkora Local could not determine its executable path.");
-        }
-
-        key.SetValue(
-            ValueName,
-            $"\"{executable}\" --background",
-            RegistryValueKind.String);
+    internal static string EscapeExec(string value)
+    {
+        if (value.Contains('\n') || value.Contains('\r')) throw new InvalidOperationException("The executable path is not valid for automatic startup.");
+        // Desktop Entry Exec has its own escaping rules; '%' is a field-code prefix.
+        return "\"" + value.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal)
+            .Replace("`", "\\`", StringComparison.Ordinal).Replace("$", "\\$", StringComparison.Ordinal).Replace("%", "%%", StringComparison.Ordinal) + "\"";
     }
 }

@@ -16,7 +16,7 @@ param(
   [string]$CloudflaredPath,
 
   [ValidatePattern("^\d+\.\d+\.\d+\.\d+$")]
-  [string]$Version = "0.1.1.0"
+  [string]$Version = "0.2.1.0"
 )
 
 $ErrorActionPreference = "Stop"
@@ -42,13 +42,24 @@ dotnet publish $projectPath `
   --self-contained true `
   -p:PublishSingleFile=false `
   -p:Version=$($Version.Substring(0, $Version.LastIndexOf("."))) `
-  -o $publishDirectory
+  -o $publishDirectory `
+  --artifacts-path (Join-Path $workDirectory "dotnet")
 if ($LASTEXITCODE -ne 0) {
   throw "dotnet publish failed."
 }
 
+$signature = Get-AuthenticodeSignature -LiteralPath $CloudflaredPath
+if ($signature.Status -ne "Valid" -or $signature.SignerCertificate.Subject -notmatch "Cloudflare") {
+  throw "Use a verified, Cloudflare-signed connector."
+}
 Copy-Item -Path (Join-Path $publishDirectory "*") -Destination $stagingDirectory -Recurse
 Copy-Item -LiteralPath $CloudflaredPath -Destination (Join-Path $stagingDirectory "cloudflared.exe")
+
+Copy-Item -LiteralPath (Join-Path $repositoryRoot "LICENSE") -Destination $stagingDirectory
+Copy-Item -LiteralPath (Join-Path $repositoryRoot "PRIVACY.md") -Destination $stagingDirectory
+Copy-Item -LiteralPath (Join-Path $repositoryRoot "THIRD_PARTY_NOTICES.md") -Destination $stagingDirectory
+Copy-Item -LiteralPath (Join-Path $repositoryRoot "samples") -Destination $stagingDirectory -Recurse
+Copy-Item -LiteralPath (Join-Path $repositoryRoot "licenses") -Destination $stagingDirectory -Recurse
 
 $assetDirectory = Join-Path $stagingDirectory "Assets"
 & (Join-Path $PSScriptRoot "New-Assets.ps1") -OutputDirectory $assetDirectory
@@ -81,7 +92,7 @@ if (-not $makeAppx) {
   throw "makeappx.exe was not found. Install the Windows SDK."
 }
 
-$packagePath = Join-Path $artifactsDirectory "LinkoraLocal_${Version}_x64.msix"
+$packagePath = Join-Path $artifactsDirectory "LinkoraConnect_${Version}_x64.msix"
 if (Test-Path -LiteralPath $packagePath) {
   Remove-Item -LiteralPath $packagePath -Force
 }
@@ -91,6 +102,8 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 Write-Host ""
+$checksum = (Get-FileHash -Algorithm SHA256 -LiteralPath $packagePath).Hash.ToLowerInvariant()
+[IO.File]::WriteAllText($packagePath + ".sha256", "$checksum  $([IO.Path]::GetFileName($packagePath))`n")
 Write-Host "Created $packagePath"
 Write-Host "Submit this unsigned package to Partner Center, or sign it before local installation."
 
