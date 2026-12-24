@@ -9,7 +9,7 @@
     <SolidColorBrush x:Key="Brand">#813C42</SolidColorBrush>
   </Application.Resources>
   <Application.Styles>
-    <FluentTheme />
+    <FluentTheme><FluentTheme.Palettes><ColorPaletteResources x:Key="Light" Accent="#813C42"/></FluentTheme.Palettes></FluentTheme>
     <Style Selector="Window"><Setter Property="Background" Value="{StaticResource Paper}"/><Setter Property="Foreground" Value="{StaticResource Ink}"/><Setter Property="FontFamily" Value="Segoe UI, Noto Sans, DejaVu Sans"/><Setter Property="FontSize" Value="14"/></Style>
     <Style Selector="TextBlock"><Setter Property="Foreground" Value="{StaticResource Ink}"/></Style>
     <Style Selector="TextBlock.muted"><Setter Property="Foreground" Value="{StaticResource Muted}"/><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="FontSize" Value="13"/></Style>
@@ -25,5 +25,60 @@
     <Style Selector="TextBox"><Setter Property="MinHeight" Value="40"/><Setter Property="CornerRadius" Value="5"/><Setter Property="Background" Value="#F9F7F0"/><Setter Property="BorderBrush" Value="{StaticResource Line}"/></Style>
     <Style Selector="ComboBox"><Setter Property="MinHeight" Value="40"/><Setter Property="HorizontalAlignment" Value="Stretch"/><Setter Property="Background" Value="#F9F7F0"/><Setter Property="BorderBrush" Value="{StaticResource Line}"/></Style>
     <Style Selector="CheckBox"><Setter Property="Foreground" Value="{StaticResource Ink}"/></Style>
+    <!-- Linkora interaction states: keep every label readable on press, hover, and focus. -->
+    <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#EEEADF"/><Setter Property="Foreground" Value="#282B26"/><Setter Property="BorderBrush" Value="#D8D6CC"/></Style>
+    <Style Selector="Button:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#E1DCD0"/><Setter Property="Foreground" Value="#282B26"/><Setter Property="BorderBrush" Value="#D8D6CC"/></Style>
+    <Style Selector="Button:disabled /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#ECEAE3"/><Setter Property="Foreground" Value="#77796D"/><Setter Property="BorderBrush" Value="#D8D6CC"/></Style>
+    <Style Selector="Button.primary /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#813C42"/><Setter Property="Foreground" Value="#FFFDF7"/></Style>
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#71343A"/><Setter Property="Foreground" Value="#FFFDF7"/></Style>
+    <Style Selector="Button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#5D2B30"/><Setter Property="Foreground" Value="#FFFDF7"/></Style>
+    <Style Selector="Button.primary:focus-visible /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="BorderBrush" Value="#B8787D"/><Setter Property="BorderThickness" Value="2"/></Style>
+    <Style Selector="Button.primary:disabled /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#ECEAE3"/><Setter Property="Foreground" Value="#77796D"/><Setter Property="BorderBrush" Value="#D8D6CC"/></Style>
+    <Style Selector="Button.primary:disabled:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#ECEAE3"/><Setter Property="Foreground" Value="#77796D"/><Setter Property="BorderBrush" Value="#D8D6CC"/></Style>
+    <Style Selector="Button.nav /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="#F9F7F0"/></Style>
+    <Style Selector="Button.nav:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#3A4035"/><Setter Property="Foreground" Value="#F9F7F0"/></Style>
+    <Style Selector="Button.nav:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#68464A"/><Setter Property="Foreground" Value="#F9F7F0"/></Style>
+    <Style Selector="Button.nav:focus-visible /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="BorderBrush" Value="#B8787D"/><Setter Property="BorderThickness" Value="2"/></Style>
+    <Style Selector="Button.nav:disabled /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#ECEAE3"/><Setter Property="Foreground" Value="#77796D"/><Setter Property="BorderBrush" Value="#D8D6CC"/></Style>
+    <Style Selector="Button.nav:disabled:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#ECEAE3"/><Setter Property="Foreground" Value="#77796D"/><Setter Property="BorderBrush" Value="#D8D6CC"/></Style>
+    <Style Selector="Button.mode /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="#282B26"/></Style>
+    <Style Selector="Button.mode:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#DCD7CC"/><Setter Property="Foreground" Value="#282B26"/></Style>
+    <Style Selector="Button.mode:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#CFC7BA"/><Setter Property="Foreground" Value="#282B26"/></Style>
+    <Style Selector="Button.mode:focus-visible /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="BorderBrush" Value="#B8787D"/><Setter Property="BorderThickness" Value="2"/></Style>
+    <Style Selector="Button.mode:disabled /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#ECEAE3"/><Setter Property="Foreground" Value="#77796D"/><Setter Property="BorderBrush" Value="#D8D6CC"/></Style>
+    <Style Selector="Button.mode:disabled:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#ECEAE3"/><Setter Property="Foreground" Value="#77796D"/><Setter Property="BorderBrush" Value="#D8D6CC"/></Style>
+    <Style Selector="Button.nav.active /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#53383A"/><Setter Property="Foreground" Value="#FFFDF7"/></Style>
+    <Style Selector="Button.nav.active:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#654449"/><Setter Property="Foreground" Value="#FFFDF7"/></Style>
+    <Style Selector="Button.nav.active:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#734A50"/><Setter Property="Foreground" Value="#FFFDF7"/></Style>
+    <Style Selector="Button.mode"><Setter Property="MinHeight" Value="32"/><Setter Property="Padding" Value="14,6"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="#282B26"/></Style>
+    <Style Selector="Button.mode.selected /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#813C42"/><Setter Property="Foreground" Value="#FFFDF7"/></Style>
+    <Style Selector="Button.mode.selected:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#71343A"/><Setter Property="Foreground" Value="#FFFDF7"/></Style>
+    <Style Selector="Button.mode.selected:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#5D2B30"/><Setter Property="Foreground" Value="#FFFDF7"/></Style>
+    <Style Selector="ListBox.services"><Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="0"/></Style>
+    <Style Selector="ListBox.services > ListBoxItem"><Setter Property="Padding" Value="0"/><Setter Property="Margin" Value="0,0,0,6"/><Setter Property="CornerRadius" Value="7"/><Setter Property="BorderBrush" Value="#D8D6CC"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Background" Value="#FFFDF7"/><Setter Property="Foreground" Value="#282B26"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/></Style>
+    <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#F0ECE3"/><Setter Property="Foreground" Value="#282B26"/><Setter Property="BorderBrush" Value="#B8787D"/></Style>
+    <Style Selector="ListBoxItem:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#E5DDD3"/><Setter Property="Foreground" Value="#282B26"/><Setter Property="BorderBrush" Value="#B8787D"/></Style>
+    <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#EDE3DF"/><Setter Property="Foreground" Value="#282B26"/><Setter Property="BorderBrush" Value="#B8787D"/></Style>
+    <Style Selector="ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#E8DBD6"/><Setter Property="Foreground" Value="#282B26"/><Setter Property="BorderBrush" Value="#B8787D"/></Style>
+    <Style Selector="ListBoxItem:selected:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#DFCCC7"/><Setter Property="Foreground" Value="#282B26"/><Setter Property="BorderBrush" Value="#B8787D"/></Style>
+    <Style Selector="ListBoxItem:selected:not(:focus) /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#EDE3DF"/><Setter Property="Foreground" Value="#282B26"/><Setter Property="BorderBrush" Value="#B8787D"/></Style>
+    <Style Selector="ComboBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#F0ECE3"/><Setter Property="Foreground" Value="#282B26"/><Setter Property="BorderBrush" Value="#B8787D"/></Style>
+    <Style Selector="ComboBoxItem:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#E5DDD3"/><Setter Property="Foreground" Value="#282B26"/><Setter Property="BorderBrush" Value="#B8787D"/></Style>
+    <Style Selector="ComboBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#EDE3DF"/><Setter Property="Foreground" Value="#282B26"/><Setter Property="BorderBrush" Value="#B8787D"/></Style>
+    <Style Selector="ComboBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#E8DBD6"/><Setter Property="Foreground" Value="#282B26"/><Setter Property="BorderBrush" Value="#B8787D"/></Style>
+    <Style Selector="ComboBoxItem:selected:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#DFCCC7"/><Setter Property="Foreground" Value="#282B26"/><Setter Property="BorderBrush" Value="#B8787D"/></Style>
+    <Style Selector="ComboBoxItem:selected:not(:focus) /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#EDE3DF"/><Setter Property="Foreground" Value="#282B26"/><Setter Property="BorderBrush" Value="#B8787D"/></Style>
+    <Style Selector="ComboBox:pointerover /template/ Border#Background"><Setter Property="Background" Value="#F0ECE3"/><Setter Property="BorderBrush" Value="#813C42"/></Style>
+    <Style Selector="ComboBox:pressed /template/ Border#Background"><Setter Property="Background" Value="#EDE3DF"/><Setter Property="BorderBrush" Value="#813C42"/></Style>
+    <Style Selector="ComboBox:focus:pressed /template/ Border#Background"><Setter Property="Background" Value="#EDE3DF"/><Setter Property="BorderBrush" Value="#813C42"/></Style>
+    <Style Selector="ComboBox /template/ ContentControl#ContentPresenter"><Setter Property="Foreground" Value="#282B26"/></Style>
+    <Style Selector="ComboBox:focus /template/ ContentControl#ContentPresenter"><Setter Property="Foreground" Value="#282B26"/></Style>
+    <Style Selector="ComboBox:focus-visible /template/ ContentControl#ContentPresenter"><Setter Property="Foreground" Value="#282B26"/></Style>
+    <Style Selector="ComboBox:focus:pressed /template/ ContentControl#ContentPresenter"><Setter Property="Foreground" Value="#282B26"/></Style>
+    <Style Selector="ComboBox /template/ Border#PopupBorder"><Setter Property="Background" Value="#FFFDF7"/><Setter Property="BorderBrush" Value="#D8D6CC"/></Style>
+    <Style Selector="TextBox /template/ Border#PART_BorderElement"><Setter Property="Background" Value="#F9F7F0"/><Setter Property="BorderBrush" Value="#D8D6CC"/></Style>
+    <Style Selector="TextBox:pointerover /template/ Border#PART_BorderElement"><Setter Property="Background" Value="#F9F7F0"/><Setter Property="BorderBrush" Value="#D8D6CC"/></Style>
+    <Style Selector="TextBox:focus /template/ Border#PART_BorderElement"><Setter Property="Background" Value="#F9F7F0"/><Setter Property="BorderBrush" Value="#813C42"/></Style>
+    <Style Selector="TextBox"><Setter Property="Foreground" Value="#282B26"/><Setter Property="SelectionBrush" Value="#DCC2BD"/><Setter Property="SelectionForegroundBrush" Value="#282B26"/><Setter Property="CaretBrush" Value="#813C42"/></Style>
   </Application.Styles>
 </Application>

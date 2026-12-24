@@ -1,4 +1,4 @@
-# Linkora Connect 0.2.0 release QA
+# Linkora Connect 0.2.1 release QA
 
 ## Automated checks
 

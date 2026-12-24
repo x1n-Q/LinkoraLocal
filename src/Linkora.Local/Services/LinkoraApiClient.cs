@@ -35,7 +35,7 @@ internal sealed class LinkoraApiClient : IDisposable
         };
         _http.DefaultRequestHeaders.Accept.Add(
             new MediaTypeWithQualityHeaderValue("application/json"));
-        _http.DefaultRequestHeaders.UserAgent.ParseAdd("Linkora-Connect/0.2.0");
+        _http.DefaultRequestHeaders.UserAgent.ParseAdd("Linkora-Connect/0.2.1");
     }
 
     public Uri BaseAddress => _http.BaseAddress!;

@@ -7,12 +7,24 @@ app for **Linux and Windows**. Choose a project folder, run it locally, and
 publish it through a Linkora managed Cloudflare Tunnel without router port forwarding.
 
 The existing Windows Store product remains [9N5RQR772P5P](https://apps.microsoft.com/detail/9N5RQR772P5P).
-Version 0.2.0 is the cross-platform update; the listing changes name after the
+Version 0.2.1 is the cross-platform update; the listing changes name after the
 publisher reserves **Linkora Connect** and submits the new Windows package.
+
+## Choose your mode
+
+**Simple** is the default: it shows running localhost web apps. Select an app,
+confirm its local URL, then continue to Publish online. You can also enter a
+loopback URL manually. This mode does not start a project process.
+
+**Project runner** adds folder selection, a run-command picker, Run/Stop, and
+project output. Change modes using the switch at the top; both share the same
+account and publishing controls. Switching to Simple does not stop a running
+project: a visible notice links back to its controls. Your mode preference is
+remembered. Optional `--simple` and `--runner` arguments choose the launch mode.
 
 ## Run a project
 
-1. Open **Run a project → Choose folder**.
+1. Choose **Project runner → Choose folder**, or paste a folder path and click **Load folder**.
 2. Select your project. Connect detects commands from these files:
 
    | Project | Detected file | Runtime needed |
@@ -66,7 +78,7 @@ making it public.
 For a Debian-family system:
 
 ```sh
-sudo apt install ./Linkora-Connect-Linux-x64-0.2.0.deb
+sudo apt install ./Linkora-Connect-Linux-x64-0.2.1.deb
 linkora-connect
 ```
 
@@ -130,7 +142,7 @@ On a machine with limited disk space, put generated build output in temporary st
 dotnet test tests/Linkora.Connect.Tests/Linkora.Connect.Tests.csproj -c Release -r linux-x64 --artifacts-path /tmp/linkora-connect-build
 ```
 
-Build Linux packages with `./scripts/Build-Linux.sh 0.2.0` (requires PowerShell 7
+Build Linux packages with `./scripts/Build-Linux.sh 0.2.1` (requires PowerShell 7
 and dpkg-deb). Set `LINKORA_ARTIFACTS_DIR` and `LINKORA_BUILD_DIR` to choose output
 and temporary build locations. The workflow builds Windows packages on a hosted
 Windows runner; a Windows installation is not required on your development PC.

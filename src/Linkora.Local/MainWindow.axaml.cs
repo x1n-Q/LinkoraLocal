@@ -6,6 +6,7 @@ using System.Net.Http;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.RegularExpressions;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
@@ -26,6 +27,7 @@ public partial class MainWindow : Window, IAsyncDisposable
     private readonly CloudflaredService _connector = new();
     private readonly PortDiscoveryService _discovery = new();
     private readonly AppPreferences _preferences = AppPreferencesStore.Read();
+    private readonly ObservableCollection<LocalService> _localServices = [];
     private readonly ObservableCollection<Subdomain> _hostnames = [];
     private readonly ObservableCollection<DomainPool> _pools = [];
     private readonly DispatcherTimer _pollTimer = new();
@@ -41,6 +43,9 @@ public partial class MainWindow : Window, IAsyncDisposable
     private DateTimeOffset _deviceExpires;
     private CancellationTokenSource? _verification;
     private TrayIcon? _tray;
+    private bool _runnerMode;
+    private bool _opened;
+    private int _page;
     private bool _busy;
     private bool _polling;
     private bool _hasToken;
@@ -53,11 +58,13 @@ public partial class MainWindow : Window, IAsyncDisposable
     public bool StartInBackground { get; set; }
 
     public MainWindow() : this(initializeSession: true) { }
-    internal MainWindow(bool initializeSession)
+    internal MainWindow(bool initializeSession, bool? runnerMode = null)
     {
         InitializeComponent();
         HostnameCombo.ItemsSource = _hostnames;
         PoolCombo.ItemsSource = _pools;
+        LocalAppsList.ItemsSource = _localServices;
+        SetMode(runnerMode ?? _preferences.UseProjectRunner, persist: false);
         PlatformText.Text = OperatingSystem.IsWindows() ? "Windows desktop" : "Linux desktop";
         LogPathText.Text = $"Application diagnostics: {AppLogger.LogPath}";
         _loading = true;
@@ -72,6 +79,7 @@ public partial class MainWindow : Window, IAsyncDisposable
             RunButton.IsEnabled = _project is not null;
             PortBox.IsEnabled = true;
             CommandCombo.IsEnabled = _project is not null;
+            ActiveRunnerNotice.IsVisible = false;
             AppendLog("project", $"Process exited with code {code}.");
         });
         _connector.OutputReceived += line => OnUi(() =>
@@ -103,6 +111,8 @@ public partial class MainWindow : Window, IAsyncDisposable
                 CreateTray();
                 if (StartInBackground && OperatingSystem.IsWindows() && _tray?.IsVisible == true) Hide();
                 await RestoreAsync();
+                _opened = true;
+                if (!_runnerMode) await RefreshLocalAppsAsync();
             };
     }
 
@@ -138,12 +148,41 @@ public partial class MainWindow : Window, IAsyncDisposable
         }
     }
 
+    internal void SetMode(bool runner, bool persist = false)
+    {
+        _runnerMode = runner;
+        RunnerCard.IsVisible = runner;
+        LocalAppsResults.IsVisible = !runner;
+        ScanButton.IsVisible = !runner;
+        ActiveRunnerNotice.IsVisible = !runner && _runner.IsRunning;
+        SimpleModeButton.Classes.Set("selected", !runner);
+        RunnerModeButton.Classes.Set("selected", runner);
+        ProjectNav.Content = runner ? "Project runner" : "Localhost apps";
+        LocalAppsTitle.Text = runner ? "Preview and publish" : "Running on localhost";
+        LocalAppsDescription.Text = runner ? "Check your app’s URL before sharing it online." : "Select the app you want to share.";
+        if (persist)
+        {
+            _preferences.UseProjectRunner = runner;
+            try { AppPreferencesStore.Save(_preferences); }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            { ShowError("Mode changed, but the preference could not be saved. Check your free disk space."); }
+        }
+        SetPage(0);
+    }
+    private async void SimpleMode_Click(object? sender, RoutedEventArgs e)
+    {
+        SetMode(false, persist: true);
+        if (_opened) await RefreshLocalAppsAsync();
+    }
+    private void RunnerMode_Click(object? sender, RoutedEventArgs e) => SetMode(true, persist: true);
     private void SetPage(int page)
     {
+        _page = page;
         RunPage.IsVisible = page == 0; PublishPage.IsVisible = page == 1; SettingsPage.IsVisible = page == 2;
         ProjectNav.Classes.Set("active", page == 0); PublishNav.Classes.Set("active", page == 1); ActivityNav.Classes.Set("active", page == 2);
-        PageTitle.Text = page switch { 0 => "Bring your project to life.", 1 => "Give your project a real address.", _ => "Keep your connection in view." };
-        PageDescription.Text = page switch { 0 => "Choose a folder, run your app, then give it a real address.", 1 => "Connect your account and publish through a managed tunnel.", _ => "Local activity, startup, and automatic reconnection." };
+        PageTitle.Text = page switch { 0 => _runnerMode ? "Run a project. Make it yours." : "Share an app from localhost.", 1 => "Give your project a real address.", _ => "Keep your connection in view." };
+        PageDescription.Text = page switch { 0 => _runnerMode ? "Choose a folder, run your project, then publish when ready." : "Choose a running local app and connect it to your Linkora hostname.", 1 => "Connect your account and publish through a managed tunnel.", _ => "Local activity, startup, and automatic reconnection." };
+        ContentScroll.Offset = Vector.Zero;
     }
     private void ProjectNav_Click(object? sender, RoutedEventArgs e) => SetPage(0);
     private void PublishNav_Click(object? sender, RoutedEventArgs e) => SetPage(1);
@@ -156,11 +195,19 @@ public partial class MainWindow : Window, IAsyncDisposable
         var path = folders.Count > 0 ? folders[0].TryGetLocalPath() : null;
         if (path is not null) SelectProject(path);
     });
+    private async void LoadFolder_Click(object? sender, RoutedEventArgs e) => await PerformAsync(() =>
+    {
+        if (_runner.IsRunning) throw new InvalidOperationException("Stop the current project before choosing another folder.");
+        if (string.IsNullOrWhiteSpace(FolderPathBox.Text)) throw new InvalidOperationException("Enter a project folder path or use Choose folder.");
+        SelectProject(FolderPathBox.Text.Trim());
+        return Task.CompletedTask;
+    });
     internal void SelectProject(string directory)
     {
         _project = ProjectInspector.Inspect(directory);
+        SetMode(true, persist: false);
         ProjectNameText.Text = _project.Name;
-        ProjectPathText.Text = _project.Directory;
+        FolderPathBox.Text = _project.Directory;
         ProjectDescription.Text = $"{_project.Kind} · choose a command, then run your project.";
         CommandCombo.ItemsSource = _project.Options;
         CommandCombo.IsEnabled = true;
@@ -231,17 +278,28 @@ public partial class MainWindow : Window, IAsyncDisposable
         PublishTargetText.Text = "Local app: " + LocalUrlBox.Text;
         UpdateControls();
     }
-    private async void Scan_Click(object? sender, RoutedEventArgs e) => await PerformAsync(async () =>
+    private async void Scan_Click(object? sender, RoutedEventArgs e) => await RefreshLocalAppsAsync();
+    private async Task RefreshLocalAppsAsync() => await PerformAsync(async () =>
     {
+        ScanButton.IsEnabled = false; ScanProgress.IsVisible = true;
+        EmptyAppsText.Text = "Checking local web services…";
         SetStatus("Checking local web services…");
-        var services = await _discovery.DiscoverAsync(_lifetime.Token);
-        ServicesCombo.ItemsSource = services;
-        ServicesCombo.IsVisible = services.Count > 0;
-        ServicesCombo.SelectedIndex = -1;
-        SetStatus(services.Count > 0 ? $"Found {services.Count} local web services. Choose the app you want." : "No local web services found. Run your project or enter its URL.");
+        try
+        {
+            var services = await _discovery.DiscoverAsync(_lifetime.Token);
+            var selectedUrl = (LocalAppsList.SelectedItem as LocalService)?.ServiceUrl;
+            _localServices.Clear();
+            foreach (var service in services) _localServices.Add(service);
+            NoLocalApps.IsVisible = services.Count == 0;
+            LocalAppsList.IsVisible = services.Count > 0;
+            LocalAppsList.SelectedItem = services.FirstOrDefault(x => x.ServiceUrl == selectedUrl);
+            EmptyAppsText.Text = "Start your app, then refresh. You can also enter its local URL below.";
+            SetStatus(services.Count > 0 ? $"{services.Count} local apps found. Select one to continue." : "No local web apps found. Start an app or enter its URL.");
+        }
+        finally { ScanProgress.IsVisible = false; ScanButton.IsEnabled = true; }
     });
     private void Service_Changed(object? sender, SelectionChangedEventArgs e)
-    { if (ServicesCombo.SelectedItem is LocalService service) LocalUrlBox.Text = service.ServiceUrl; }
+    { if (LocalAppsList.SelectedItem is LocalService service) LocalUrlBox.Text = service.ServiceUrl; }
     private async void OpenLocal_Click(object? sender, RoutedEventArgs e) => await PerformAsync(() =>
     {
         if (!TryLocalUrl(LocalUrlBox.Text, out var url)) throw new InvalidOperationException("Enter a loopback HTTP/HTTPS URL with a port from 1024 to 65535.");
@@ -345,6 +403,13 @@ public partial class MainWindow : Window, IAsyncDisposable
     private void UpdateControls()
     {
         if (PublishButton is null) return;
+        RunButton.IsEnabled = !_busy && !_runner.IsRunning && _project is not null && TryPort(out _);
+        StopProjectButton.IsEnabled = !_busy && _runner.IsRunning;
+        ChooseFolderButton.IsEnabled = !_busy && !_runner.IsRunning;
+        LoadFolderButton.IsEnabled = !_busy && !_runner.IsRunning;
+        ScanButton.IsEnabled = !_busy;
+        AccountButton.IsEnabled = !_busy && _deviceCode is null;
+        ActiveRunnerNotice.IsVisible = !_runnerMode && _runner.IsRunning;
         var create = NewHostnameCheck.IsChecked == true;
         NewHostnamePanel.IsVisible = create; HostnameCombo.IsVisible = !create;
         var label = HostnameLabelBox.Text?.Trim().ToLowerInvariant() ?? "";

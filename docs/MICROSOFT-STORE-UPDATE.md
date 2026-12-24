@@ -8,7 +8,7 @@ Use the existing Partner Center product, Store ID **9N5RQR772P5P**.
    These are public identity values, not a password or signing key.
 3. Open GitHub Actions → **Store Package** → Run workflow. Choose the branch
    containing the Connect update and supply those values. Choose a package
-   version higher than the currently published package, for example `0.2.0.0`
+   version higher than the currently published package, for example `0.2.1.0`
    if that is higher. Windows MSIX is a separate package from the Linux release.
 4. Download `Linkora-Connect-Store-<version>` from the completed run. The artifact
    contains `LinkoraConnect_<version>_x64.msix` and its SHA-256 checksum.
@@ -41,7 +41,7 @@ PowerShell alternative, on a Windows build runner:
   -IdentityName 'EXACT_EXISTING_IDENTITY_NAME' `
   -Publisher 'CN=EXACT_EXISTING_PUBLISHER' `
   -PublisherDisplayName 'EXACT_EXISTING_DISPLAY_NAME' `
-  -Version '0.2.0.0' `
+  -Version '0.2.1.0' `
   -CloudflaredPath artifacts/tools/cloudflared.exe
 ```
 

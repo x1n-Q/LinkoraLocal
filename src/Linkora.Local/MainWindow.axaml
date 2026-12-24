@@ -1,46 +1,57 @@
-<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="using:Linkora.Local"
         x:Class="Linkora.Local.MainWindow" Title="Linkora Connect" Width="1140" Height="820" MinWidth="900" MinHeight="650">
   <Grid ColumnDefinitions="205,*">
     <Border Background="#282B26" Padding="18,28,18,20">
       <Grid RowDefinitions="Auto,*,Auto">
         <StackPanel Spacing="12">
           <StackPanel Orientation="Horizontal" Spacing="10">
-            <Border Background="#813C42" CornerRadius="9" Width="40" Height="40"><TextBlock Text="k" FontSize="32" FontWeight="Bold" Foreground="#FFFDF7" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+            <Border CornerRadius="9" Width="40" Height="40" ClipToBounds="True"><Image Source="avares://Linkora.Local/Assets/linkora.png" Stretch="UniformToFill"/></Border>
             <StackPanel VerticalAlignment="Center"><TextBlock Text="linkora" FontSize="22" FontWeight="Bold" Foreground="#FFFDF7"/><TextBlock Text="CONNECT" FontSize="10" Foreground="#C0C0B0" LetterSpacing="2"/></StackPanel>
           </StackPanel>
           <TextBlock Text="Your local projects, online." FontSize="11" Foreground="#B5B7A9" Margin="0,2,0,28"/>
         </StackPanel>
         <StackPanel Grid.Row="1" Spacing="8">
           <TextBlock Text="YOUR WORKSPACE" Foreground="#A2A591" FontSize="10" Margin="14,0,0,8"/>
-          <Button x:Name="ProjectNav" Classes="nav active" Content="1   Run a project" Click="ProjectNav_Click"/>
-          <Button x:Name="PublishNav" Classes="nav" Content="2   Publish online" Click="PublishNav_Click"/>
+          <Button x:Name="ProjectNav" Classes="nav active" Content="Localhost apps" Click="ProjectNav_Click"/>
+          <Button x:Name="PublishNav" Classes="nav" Content="Publish online" Click="PublishNav_Click"/>
           <Button x:Name="ActivityNav" Classes="nav" Content="Activity &amp; settings" Click="ActivityNav_Click"/>
         </StackPanel>
         <StackPanel Grid.Row="2" Spacing="12">
           <Button Classes="nav" Content="Connection guides  ↗" Click="Guide_Click"/>
           <Border Height="1" Background="#4B4E42"/>
           <TextBlock x:Name="PlatformText" Foreground="#B5B7A9" FontSize="11"/>
-          <TextBlock Text="Linkora Connect · 0.2.0" Foreground="#B5B7A9" FontSize="11"/>
+          <TextBlock Text="Linkora Connect · 0.2.1" Foreground="#B5B7A9" FontSize="11"/>
           <Button Classes="nav" Content="Quit" Click="Quit_Click"/>
         </StackPanel>
       </Grid>
     </Border>
     <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto" Margin="30,28,30,20">
       <StackPanel Spacing="8" Margin="0,0,0,22">
-        <TextBlock Text="YOUR LINKORA WORKSPACE" Classes="eyebrow"/>
-        <TextBlock x:Name="PageTitle" Text="Bring your project to life." FontSize="30" FontWeight="SemiBold"/>
-        <TextBlock x:Name="PageDescription" Classes="muted" Text="Choose a folder, run your app, then give it a real address."/>
+        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,6">
+          <TextBlock Text="YOUR LINKORA WORKSPACE" Classes="eyebrow" VerticalAlignment="Center"/>
+          <Border Grid.Column="1" Background="#E8E5DB" CornerRadius="8" Padding="4">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <Button x:Name="SimpleModeButton" Classes="mode selected" Content="Simple" Click="SimpleMode_Click" AutomationProperties.Name="Simple mode"/>
+              <Button x:Name="RunnerModeButton" Classes="mode" Content="Project runner" Click="RunnerMode_Click" AutomationProperties.Name="Project runner mode"/>
+            </StackPanel>
+          </Border>
+        </Grid>
+        <TextBlock x:Name="PageTitle" Text="Share an app from localhost." FontSize="30" FontWeight="SemiBold"/>
+        <TextBlock x:Name="PageDescription" Classes="muted" Text="Choose a running local app and connect it to your Linkora hostname."/>
       </StackPanel>
-      <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+      <ScrollViewer x:Name="ContentScroll" Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
        <Grid>
-        <StackPanel x:Name="RunPage" Spacing="18">
-          <Border Classes="panel">
+        <StackPanel x:Name="RunPage" Spacing="16">
+          <Border x:Name="ActiveRunnerNotice" IsVisible="False" Background="#EDE3DF" BorderBrush="#CBB3AF" BorderThickness="1" CornerRadius="8" Padding="14">
+            <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Your project is still running in Project runner." Classes="muted" VerticalAlignment="Center"/><Button Grid.Column="1" Content="View project" Click="RunnerMode_Click"/></Grid>
+          </Border>
+          <Border x:Name="RunnerCard" IsVisible="False" Classes="panel">
             <StackPanel Spacing="18">
               <Grid ColumnDefinitions="*,Auto">
                 <StackPanel Spacing="5"><TextBlock Text="Your local project" Classes="heading"/><TextBlock x:Name="ProjectDescription" Classes="muted" Text="Node.js, ASP.NET Core, Django, Laravel, PHP, or a static website."/></StackPanel>
                 <Button Grid.Column="1" x:Name="ChooseFolderButton" Content="Choose folder" Click="ChooseFolder_Click"/>
               </Grid>
-              <Border Background="#F3F0E7" CornerRadius="6" Padding="14"><StackPanel Spacing="5"><TextBlock x:Name="ProjectNameText" Text="No project selected" FontWeight="SemiBold"/><TextBlock x:Name="ProjectPathText" Classes="muted" Text="Select a project folder on this computer." TextTrimming="CharacterEllipsis"/></StackPanel></Border>
+              <Border Background="#F3F0E7" CornerRadius="6" Padding="14"><StackPanel Spacing="5"><TextBlock x:Name="ProjectNameText" Text="No project selected" FontWeight="SemiBold"/><Grid ColumnDefinitions="*,10,Auto"><TextBox x:Name="FolderPathBox" PlaceholderText="Paste a project folder path" AutomationProperties.Name="Project folder path"/><Button x:Name="LoadFolderButton" Grid.Column="2" Content="Load folder" Click="LoadFolder_Click"/></Grid></StackPanel></Border>
               <Grid ColumnDefinitions="*,16,145">
                 <StackPanel><TextBlock Classes="label" Text="Run command"/><ComboBox x:Name="CommandCombo" IsEnabled="False" SelectionChanged="Command_Changed" AutomationProperties.Name="Project run command"/></StackPanel>
                 <StackPanel Grid.Column="2"><TextBlock Classes="label" Text="Local port"/><TextBox x:Name="PortBox" Text="3000" TextChanged="Port_Changed" AutomationProperties.Name="Local server port"/></StackPanel>
@@ -52,11 +63,26 @@
           </Border>
           <Border Classes="panel">
             <StackPanel Spacing="14">
-              <TextBlock Text="Connect a local app" Classes="heading"/>
-              <TextBlock Classes="muted" Text="Use your running project, or enter the address of an app you started elsewhere."/>
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="5"><TextBlock x:Name="LocalAppsTitle" Text="Running on localhost" Classes="heading"/><TextBlock x:Name="LocalAppsDescription" Classes="muted" Text="Select the app you want to share."/></StackPanel>
+                <Button Grid.Column="1" x:Name="ScanButton" Content="Refresh apps" Click="Scan_Click"/>
+              </Grid>
+              <ProgressBar x:Name="ScanProgress" IsVisible="False" IsIndeterminate="True" Height="3" Foreground="#813C42" Background="#E8E5DB"/>
+              <StackPanel x:Name="LocalAppsResults" Spacing="12">
+                <ListBox x:Name="LocalAppsList" IsVisible="False" Classes="services" SelectionChanged="Service_Changed" MaxHeight="250" AutomationProperties.Name="Running localhost apps">
+                  <ListBox.ItemTemplate><DataTemplate x:DataType="local:LocalService">
+                    <Grid ColumnDefinitions="40,*,Auto" Margin="12">
+                      <Border Width="32" Height="32" CornerRadius="7" Background="#EDE3DF"><TextBlock Text="↗" Foreground="#813C42" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="18"/></Border>
+                      <StackPanel Grid.Column="1" Spacing="4"><TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/><TextBlock Text="{Binding ServiceUrl}" Classes="muted"/></StackPanel>
+                      <TextBlock Grid.Column="2" Text="Select" Foreground="#813C42" VerticalAlignment="Center" Margin="12,0,0,0" FontWeight="SemiBold"/>
+                    </Grid>
+                  </DataTemplate></ListBox.ItemTemplate>
+                </ListBox>
+                <Border x:Name="NoLocalApps" Background="#F3F0E7" CornerRadius="6" Padding="18"><StackPanel Spacing="5"><TextBlock Text="Find your local apps" FontWeight="SemiBold"/><TextBlock x:Name="EmptyAppsText" Text="Refresh to find running apps, or enter a local URL below." Classes="muted"/></StackPanel></Border>
+              </StackPanel>
+              <TextBlock Text="Local app URL" Classes="label"/>
               <Grid ColumnDefinitions="*,12,Auto"><TextBox x:Name="LocalUrlBox" Text="http://127.0.0.1:3000" TextChanged="LocalUrl_Changed" AutomationProperties.Name="Local app URL"/><Button Grid.Column="2" Content="Open locally ↗" Click="OpenLocal_Click"/></Grid>
-              <StackPanel Orientation="Horizontal" Spacing="10"><Button x:Name="ScanButton" Content="Find running apps" Click="Scan_Click"/><Button Classes="primary" Content="Continue to publish →" Click="PublishNav_Click"/></StackPanel>
-              <ComboBox x:Name="ServicesCombo" IsVisible="False" SelectionChanged="Service_Changed" AutomationProperties.Name="Detected running apps"/>
+              <Button Classes="primary" Content="Continue to publish →" Click="PublishNav_Click" HorizontalAlignment="Right"/>
             </StackPanel>
           </Border>
         </StackPanel>

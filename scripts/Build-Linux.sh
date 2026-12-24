@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-VERSION=${1:-0.2.0}
+VERSION=${1:-0.2.1}
 OUT=${LINKORA_ARTIFACTS_DIR:-"$ROOT/artifacts"}
 BUILD=${LINKORA_BUILD_DIR:-"$OUT/work/linux-$VERSION"}
 [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo 'Version must be major.minor.patch.' >&2; exit 1; }

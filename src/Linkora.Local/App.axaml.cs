@@ -19,7 +19,9 @@ public partial class App : Application, IDisposable
             _instance = new Mutex(true, smokeTest ? "Linkora.Connect.SmokeTest" : "Linkora.Local.SingleInstance", out var firstInstance);
             if (!firstInstance) { desktop.Shutdown(); return; }
             desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
-            var window = new MainWindow(initializeSession: !smokeTest);
+            var window = new MainWindow(initializeSession: !smokeTest, runnerMode:
+                desktop.Args?.Contains("--runner", StringComparer.Ordinal) == true ? true :
+                desktop.Args?.Contains("--simple", StringComparer.Ordinal) == true ? false : null);
             if (smokeTest) window.Opened += (_, _) => DispatcherTimer.RunOnce(async () => await window.QuitAsync(), TimeSpan.FromSeconds(3));
             desktop.MainWindow = window;
             desktop.ShutdownRequested += (_, e) => { e.Cancel = true; _ = window.QuitAsync(); };

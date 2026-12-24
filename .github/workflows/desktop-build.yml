@@ -41,7 +41,7 @@ jobs:
       - name: Build Linux packages
         if: runner.os == 'Linux'
         shell: bash
-        run: ./scripts/Build-Linux.sh 0.2.0
+        run: ./scripts/Build-Linux.sh 0.2.1
       - name: Build Windows portable preview
         if: runner.os == 'Windows'
         shell: pwsh
@@ -51,10 +51,10 @@ jobs:
           ./scripts/Get-Connector.ps1 -Runtime win-x64 -OutputPath artifacts/windows/cloudflared.exe
           Copy-Item LICENSE,PRIVACY.md,THIRD_PARTY_NOTICES.md artifacts/windows/
           Copy-Item samples,licenses artifacts/windows/ -Recurse
-          Compress-Archive -Path artifacts/windows/* -DestinationPath artifacts/Linkora-Connect-Windows-x64-0.2.0.zip
+          Compress-Archive -Path artifacts/windows/* -DestinationPath artifacts/Linkora-Connect-Windows-x64-0.2.1.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: Linkora-Connect-${{ matrix.runtime }}-0.2.0
+          name: Linkora-Connect-${{ matrix.runtime }}-0.2.1
           path: |
             artifacts/*.tar.gz
             artifacts/*.deb
