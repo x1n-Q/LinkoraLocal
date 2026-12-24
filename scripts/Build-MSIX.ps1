@@ -16,7 +16,7 @@ param(
   [string]$CloudflaredPath,
 
   [ValidatePattern("^\d+\.\d+\.\d+\.\d+$")]
-  [string]$Version = "0.1.1.0"
+  [string]$Version = "0.2.1.0"
 )
 
 $ErrorActionPreference = "Stop"

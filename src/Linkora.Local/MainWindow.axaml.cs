@@ -407,6 +407,7 @@ public partial class MainWindow : Window, IAsyncDisposable
         StopProjectButton.IsEnabled = !_busy && _runner.IsRunning;
         ChooseFolderButton.IsEnabled = !_busy && !_runner.IsRunning;
         LoadFolderButton.IsEnabled = !_busy && !_runner.IsRunning;
+        FolderPathBox.IsEnabled = !_busy && !_runner.IsRunning;
         ScanButton.IsEnabled = !_busy;
         AccountButton.IsEnabled = !_busy && _deviceCode is null;
         ActiveRunnerNotice.IsVisible = !_runnerMode && _runner.IsRunning;
