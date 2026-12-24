@@ -1,0 +1,66 @@
+name: Linkora Connect packages
+on:
+  push:
+    branches: [main, 'feat/linkora-connect-*']
+    tags: ['v0.2.*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            runtime: linux-x64
+          - os: windows-2022
+            runtime: win-x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build and scan source
+        shell: pwsh
+        run: ./scripts/Test-Source.ps1
+      - name: Test project processes and desktop UI
+        run: dotnet test tests/Linkora.Connect.Tests/Linkora.Connect.Tests.csproj -c Release -r ${{ matrix.runtime }} --logger "trx;LogFileName=results.trx"
+      - name: Build Linux packages
+        if: runner.os == 'Linux'
+        shell: bash
+        run: ./scripts/Build-Linux.sh 0.2.0
+      - name: Build Windows portable preview
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          dotnet publish src/Linkora.Local/Linkora.Local.csproj -c Release -r win-x64 --self-contained true -o artifacts/windows
+          if ($LASTEXITCODE -ne 0) { throw "Publish failed" }
+          ./scripts/Get-Connector.ps1 -Runtime win-x64 -OutputPath artifacts/windows/cloudflared.exe
+          Copy-Item LICENSE,PRIVACY.md,THIRD_PARTY_NOTICES.md artifacts/windows/
+          Copy-Item samples,licenses artifacts/windows/ -Recurse
+          Compress-Archive -Path artifacts/windows/* -DestinationPath artifacts/Linkora-Connect-Windows-x64-0.2.0.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Linkora-Connect-${{ matrix.runtime }}-0.2.0
+          path: |
+            artifacts/*.tar.gz
+            artifacts/*.deb
+            artifacts/*.sha256
+            artifacts/*.zip
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results-${{ matrix.runtime }}
+          path: tests/**/TestResults/*.trx
+          if-no-files-found: ignore

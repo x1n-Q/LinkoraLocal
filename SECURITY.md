@@ -5,7 +5,7 @@
 Do not open a public issue for an unpatched vulnerability. Send the report to
 `security@linkora.top` with:
 
-- the affected Linkora Local version;
+- the affected Linkora Connect version;
 - reproduction steps;
 - the expected and observed behavior;
 - any proof of concept that does not contain another user's data.
@@ -15,22 +15,23 @@ Reports concerning malicious hostnames or published content belong at
 
 ## Client security boundaries
 
-Linkora Local:
+Linkora Connect:
 
 - never requests or stores a Linkora password;
 - accepts device access only after browser approval with a matching code;
-- stores the desktop token in Windows Credential Manager;
-- does not store the Cloudflare tunnel credential;
+- stores the desktop token in Windows Credential Manager or Linux Secret Service;
+- keeps the Cloudflare tunnel credential out of settings, command lines, and logs;
 - invokes `cloudflared` without a command shell;
 - publishes only explicit HTTP or HTTPS loopback URLs;
 - excludes known sensitive ports and system, database, browser, and editor
-  processes;
-- requires an explicit Publish action;
-- stops the connector when the user chooses Stop sharing or quits the app.
+  processes on Windows; on Linux process metadata may be unavailable;
+- publishes after an explicit Publish action or previously enabled automatic reconnect;
+- stops the connector when the user chooses Stop publishing or quits the app.
 
-The local Windows user can inspect processes owned by that same user, including
-their command lines. A compromised Windows account is outside the protection
-boundary of Linkora Local.
+The local operating-system user can inspect processes owned by that user,
+including their environment. A compromised OS account is outside the protection
+boundary of Linkora Connect. Run executes trusted project code as that OS user;
+there is no sandbox around the user’s own project scripts.
 
 ## Server security boundaries
 

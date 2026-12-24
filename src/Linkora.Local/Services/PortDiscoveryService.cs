@@ -3,6 +3,7 @@ using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
+using System.Net.NetworkInformation;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 
@@ -36,6 +37,8 @@ internal sealed partial class PortDiscoveryService : IDisposable
     {
         _probeClient = new HttpClient(new HttpClientHandler
         {
+            AllowAutoRedirect = false,
+            UseProxy = false,
             ServerCertificateCustomValidationCallback = (_, _, _, _) => true
         })
         {
@@ -88,7 +91,8 @@ internal sealed partial class PortDiscoveryService : IDisposable
         }
         catch
         {
-            return null;
+            if (listener.ProcessId != 0) return null;
+            processName = "Local web service";
         }
         if (BlockedProcesses.Contains(processName))
         {
@@ -172,6 +176,12 @@ internal sealed partial class PortDiscoveryService : IDisposable
 
     private static IEnumerable<Listener> GetListeners()
     {
+        if (!OperatingSystem.IsWindows())
+        {
+            foreach (var endpoint in IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners())
+                yield return new Listener(endpoint.Port, 0);
+            yield break;
+        }
         var size = 0;
         var result = GetExtendedTcpTable(
             IntPtr.Zero,

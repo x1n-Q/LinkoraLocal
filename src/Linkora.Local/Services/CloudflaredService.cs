@@ -37,7 +37,7 @@ internal sealed class CloudflaredService : IAsyncDisposable
             await StopCoreAsync();
             var executable = FindCloudflared()
                              ?? throw new FileNotFoundException(
-                                 "cloudflared was not found. Install it or place cloudflared.exe beside Linkora Local.");
+                                 "cloudflared was not found. Install it or place the connector beside Linkora Connect.");
 
             var startInfo = new ProcessStartInfo
             {
@@ -50,8 +50,8 @@ internal sealed class CloudflaredService : IAsyncDisposable
             startInfo.ArgumentList.Add("tunnel");
             startInfo.ArgumentList.Add("--no-autoupdate");
             startInfo.ArgumentList.Add("run");
-            startInfo.ArgumentList.Add("--token");
-            startInfo.ArgumentList.Add(tunnelToken);
+            // Keep the short-lived credential out of process command lines.
+            startInfo.Environment["TUNNEL_TOKEN"] = tunnelToken;
 
             var recentOutput = new Queue<string>();
             var outputLock = new object();
@@ -202,18 +202,13 @@ internal sealed class CloudflaredService : IAsyncDisposable
 
     private static string? FindCloudflared()
     {
+        var fileName = OperatingSystem.IsWindows() ? "cloudflared.exe" : "cloudflared";
         var candidates = new[]
         {
-            Path.Combine(AppContext.BaseDirectory, "cloudflared.exe"),
-            Path.Combine(AppContext.BaseDirectory, "tools", "cloudflared.exe"),
-            Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),
-                "cloudflared",
-                "cloudflared.exe"),
-            Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
-                "cloudflared",
-                "cloudflared.exe")
+            Path.Combine(AppContext.BaseDirectory, fileName),
+            Path.Combine(AppContext.BaseDirectory, "tools", fileName),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "cloudflared", fileName),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "cloudflared", fileName)
         };
         var direct = candidates.FirstOrDefault(File.Exists);
         if (direct is not null)
@@ -226,7 +221,7 @@ internal sealed class CloudflaredService : IAsyncDisposable
         {
             try
             {
-                var candidate = Path.Combine(directory.Trim(), "cloudflared.exe");
+                var candidate = Path.Combine(directory.Trim(), fileName);
                 if (File.Exists(candidate))
                 {
                     return candidate;

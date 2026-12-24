@@ -1,0 +1,29 @@
+<Application xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Linkora.Local.App" RequestedThemeVariant="Light">
+  <Application.Resources>
+    <SolidColorBrush x:Key="Ink">#282B26</SolidColorBrush>
+    <SolidColorBrush x:Key="Muted">#6F725F</SolidColorBrush>
+    <SolidColorBrush x:Key="Paper">#F3F0E7</SolidColorBrush>
+    <SolidColorBrush x:Key="Panel">#FFFDF7</SolidColorBrush>
+    <SolidColorBrush x:Key="Line">#D8D6CC</SolidColorBrush>
+    <SolidColorBrush x:Key="Brand">#813C42</SolidColorBrush>
+  </Application.Resources>
+  <Application.Styles>
+    <FluentTheme />
+    <Style Selector="Window"><Setter Property="Background" Value="{StaticResource Paper}"/><Setter Property="Foreground" Value="{StaticResource Ink}"/><Setter Property="FontFamily" Value="Segoe UI, Noto Sans, DejaVu Sans"/><Setter Property="FontSize" Value="14"/></Style>
+    <Style Selector="TextBlock"><Setter Property="Foreground" Value="{StaticResource Ink}"/></Style>
+    <Style Selector="TextBlock.muted"><Setter Property="Foreground" Value="{StaticResource Muted}"/><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="FontSize" Value="13"/></Style>
+    <Style Selector="TextBlock.label"><Setter Property="FontSize" Value="13"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Margin" Value="0,0,0,7"/></Style>
+    <Style Selector="TextBlock.heading"><Setter Property="FontSize" Value="21"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+    <Style Selector="TextBlock.eyebrow"><Setter Property="FontSize" Value="11"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="{StaticResource Brand}"/></Style>
+    <Style Selector="Border.panel"><Setter Property="Background" Value="{StaticResource Panel}"/><Setter Property="BorderBrush" Value="{StaticResource Line}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="10"/><Setter Property="Padding" Value="24"/></Style>
+    <Style Selector="Button"><Setter Property="MinHeight" Value="40"/><Setter Property="Padding" Value="16,9"/><Setter Property="CornerRadius" Value="6"/><Setter Property="Background" Value="{StaticResource Panel}"/><Setter Property="BorderBrush" Value="{StaticResource Line}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Foreground" Value="{StaticResource Ink}"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+    <Style Selector="Button.primary"><Setter Property="Background" Value="{StaticResource Brand}"/><Setter Property="Foreground" Value="#FFFDF7"/><Setter Property="BorderBrush" Value="{StaticResource Brand}"/></Style>
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="#693138"/><Setter Property="Foreground" Value="#FFFFFF"/></Style>
+    <Style Selector="Button.nav"><Setter Property="HorizontalAlignment" Value="Stretch"/><Setter Property="HorizontalContentAlignment" Value="Left"/><Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="#E9E7DF"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="14,13"/></Style>
+    <Style Selector="Button.nav.active"><Setter Property="Background" Value="#53383A"/></Style>
+    <Style Selector="TextBox"><Setter Property="MinHeight" Value="40"/><Setter Property="CornerRadius" Value="5"/><Setter Property="Background" Value="#F9F7F0"/><Setter Property="BorderBrush" Value="{StaticResource Line}"/></Style>
+    <Style Selector="ComboBox"><Setter Property="MinHeight" Value="40"/><Setter Property="HorizontalAlignment" Value="Stretch"/><Setter Property="Background" Value="#F9F7F0"/><Setter Property="BorderBrush" Value="{StaticResource Line}"/></Style>
+    <Style Selector="CheckBox"><Setter Property="Foreground" Value="{StaticResource Ink}"/></Style>
+  </Application.Styles>
+</Application>

@@ -1,0 +1,94 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Linkora.Local.MainWindow" Title="Linkora Connect" Width="1140" Height="820" MinWidth="900" MinHeight="650">
+  <Grid ColumnDefinitions="205,*">
+    <Border Background="#282B26" Padding="18,28,18,20">
+      <Grid RowDefinitions="Auto,*,Auto">
+        <StackPanel Spacing="12">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Border Background="#813C42" CornerRadius="9" Width="40" Height="40"><TextBlock Text="k" FontSize="32" FontWeight="Bold" Foreground="#FFFDF7" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+            <StackPanel VerticalAlignment="Center"><TextBlock Text="linkora" FontSize="22" FontWeight="Bold" Foreground="#FFFDF7"/><TextBlock Text="CONNECT" FontSize="10" Foreground="#C0C0B0" LetterSpacing="2"/></StackPanel>
+          </StackPanel>
+          <TextBlock Text="Your local projects, online." FontSize="11" Foreground="#B5B7A9" Margin="0,2,0,28"/>
+        </StackPanel>
+        <StackPanel Grid.Row="1" Spacing="8">
+          <TextBlock Text="YOUR WORKSPACE" Foreground="#A2A591" FontSize="10" Margin="14,0,0,8"/>
+          <Button x:Name="ProjectNav" Classes="nav active" Content="1   Run a project" Click="ProjectNav_Click"/>
+          <Button x:Name="PublishNav" Classes="nav" Content="2   Publish online" Click="PublishNav_Click"/>
+          <Button x:Name="ActivityNav" Classes="nav" Content="Activity &amp; settings" Click="ActivityNav_Click"/>
+        </StackPanel>
+        <StackPanel Grid.Row="2" Spacing="12">
+          <Button Classes="nav" Content="Connection guides  ↗" Click="Guide_Click"/>
+          <Border Height="1" Background="#4B4E42"/>
+          <TextBlock x:Name="PlatformText" Foreground="#B5B7A9" FontSize="11"/>
+          <TextBlock Text="Linkora Connect · 0.2.0" Foreground="#B5B7A9" FontSize="11"/>
+          <Button Classes="nav" Content="Quit" Click="Quit_Click"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+    <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto" Margin="30,28,30,20">
+      <StackPanel Spacing="8" Margin="0,0,0,22">
+        <TextBlock Text="YOUR LINKORA WORKSPACE" Classes="eyebrow"/>
+        <TextBlock x:Name="PageTitle" Text="Bring your project to life." FontSize="30" FontWeight="SemiBold"/>
+        <TextBlock x:Name="PageDescription" Classes="muted" Text="Choose a folder, run your app, then give it a real address."/>
+      </StackPanel>
+      <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+       <Grid>
+        <StackPanel x:Name="RunPage" Spacing="18">
+          <Border Classes="panel">
+            <StackPanel Spacing="18">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="5"><TextBlock Text="Your local project" Classes="heading"/><TextBlock x:Name="ProjectDescription" Classes="muted" Text="Node.js, ASP.NET Core, Django, Laravel, PHP, or a static website."/></StackPanel>
+                <Button Grid.Column="1" x:Name="ChooseFolderButton" Content="Choose folder" Click="ChooseFolder_Click"/>
+              </Grid>
+              <Border Background="#F3F0E7" CornerRadius="6" Padding="14"><StackPanel Spacing="5"><TextBlock x:Name="ProjectNameText" Text="No project selected" FontWeight="SemiBold"/><TextBlock x:Name="ProjectPathText" Classes="muted" Text="Select a project folder on this computer." TextTrimming="CharacterEllipsis"/></StackPanel></Border>
+              <Grid ColumnDefinitions="*,16,145">
+                <StackPanel><TextBlock Classes="label" Text="Run command"/><ComboBox x:Name="CommandCombo" IsEnabled="False" SelectionChanged="Command_Changed" AutomationProperties.Name="Project run command"/></StackPanel>
+                <StackPanel Grid.Column="2"><TextBlock Classes="label" Text="Local port"/><TextBox x:Name="PortBox" Text="3000" TextChanged="Port_Changed" AutomationProperties.Name="Local server port"/></StackPanel>
+              </Grid>
+              <TextBlock x:Name="CommandPreview" Classes="muted" FontFamily="monospace" Text="Commands appear here after you choose a folder."/>
+              <StackPanel Orientation="Horizontal" Spacing="10"><Button x:Name="RunButton" Classes="primary" Content="▶  Run project" IsEnabled="False" Click="Run_Click"/><Button x:Name="StopProjectButton" Content="Stop project" IsEnabled="False" Click="StopProject_Click"/><TextBlock x:Name="ProjectStateText" Text="Not running" Classes="muted" VerticalAlignment="Center"/></StackPanel>
+              <TextBlock Classes="muted" FontSize="11" Text="Run executes the selected project’s code on this computer. Install its runtime and dependencies first."/>
+            </StackPanel>
+          </Border>
+          <Border Classes="panel">
+            <StackPanel Spacing="14">
+              <TextBlock Text="Connect a local app" Classes="heading"/>
+              <TextBlock Classes="muted" Text="Use your running project, or enter the address of an app you started elsewhere."/>
+              <Grid ColumnDefinitions="*,12,Auto"><TextBox x:Name="LocalUrlBox" Text="http://127.0.0.1:3000" TextChanged="LocalUrl_Changed" AutomationProperties.Name="Local app URL"/><Button Grid.Column="2" Content="Open locally ↗" Click="OpenLocal_Click"/></Grid>
+              <StackPanel Orientation="Horizontal" Spacing="10"><Button x:Name="ScanButton" Content="Find running apps" Click="Scan_Click"/><Button Classes="primary" Content="Continue to publish →" Click="PublishNav_Click"/></StackPanel>
+              <ComboBox x:Name="ServicesCombo" IsVisible="False" SelectionChanged="Service_Changed" AutomationProperties.Name="Detected running apps"/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+        <StackPanel x:Name="PublishPage" IsVisible="False" Spacing="18">
+          <Border Classes="panel"><StackPanel Spacing="14">
+            <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Your Linkora account" Classes="heading"/><Button x:Name="AccountButton" Grid.Column="1" Classes="primary" Content="Connect account" Click="Account_Click"/></Grid>
+            <TextBlock x:Name="AccountText" Classes="muted" Text="Approve sign-in in your browser. Your password stays with Linkora."/>
+            <Border x:Name="DevicePanel" IsVisible="False" Background="#F3F0E7" CornerRadius="6" Padding="16"><StackPanel Spacing="10"><TextBlock Text="Confirm this code in your browser" Classes="label"/><TextBlock x:Name="DeviceCodeText" FontSize="26" FontWeight="SemiBold" FontFamily="monospace"/><Button Content="Open approval page ↗" Click="Approval_Click"/><Button Content="Cancel sign-in" Click="CancelSignIn_Click"/></StackPanel></Border>
+          </StackPanel></Border>
+          <Border Classes="panel"><StackPanel Spacing="16">
+            <TextBlock Text="Choose your hostname" Classes="heading"/>
+            <TextBlock x:Name="QuotaText" Classes="muted" Text="Connect your account to load your hostnames."/>
+            <StackPanel x:Name="HostnameControls" IsEnabled="False" Spacing="12">
+              <ComboBox x:Name="HostnameCombo" SelectionChanged="Hostname_Changed" AutomationProperties.Name="Existing managed tunnel hostname"/>
+              <CheckBox x:Name="NewHostnameCheck" Content="Create a new hostname" IsCheckedChanged="HostnameMode_Changed"/>
+              <Grid x:Name="NewHostnamePanel" IsVisible="False" ColumnDefinitions="*,12,*"><TextBox x:Name="HostnameLabelBox" PlaceholderText="my-project" TextChanged="Label_Changed" AutomationProperties.Name="New hostname label"/><ComboBox x:Name="PoolCombo" Grid.Column="2" SelectionChanged="Hostname_Changed" AutomationProperties.Name="Domain ending"/></Grid>
+              <TextBlock x:Name="HostnamePreview" Classes="muted"/>
+            </StackPanel>
+            <Border Height="1" Background="{StaticResource Line}"/>
+            <TextBlock x:Name="PublishTargetText" Classes="muted" Text="Local app: http://127.0.0.1:3000"/>
+            <StackPanel Orientation="Horizontal" Spacing="10"><Button x:Name="PublishButton" Classes="primary" Content="Publish online" IsEnabled="False" Click="Publish_Click"/><Button x:Name="StopTunnelButton" Content="Stop publishing" IsEnabled="False" Click="StopTunnel_Click"/></StackPanel>
+            <Border x:Name="PublishedPanel" IsVisible="False" Background="#EFF1E7" Padding="16" CornerRadius="6"><StackPanel Spacing="10"><TextBlock x:Name="PublishedStateText" FontWeight="SemiBold" Text="Connecting to Linkora…"/><TextBlock x:Name="PublishedUrlText" FontFamily="monospace" FontSize="18" TextWrapping="Wrap"/><StackPanel Orientation="Horizontal" Spacing="8"><Button Content="Open website ↗" Click="OpenPublished_Click"/><Button Content="Copy address" Click="CopyPublished_Click"/></StackPanel></StackPanel></Border>
+          </StackPanel></Border>
+          <TextBlock Classes="muted" Text="Your computer, local app, and connector must stay running to keep the website online." Margin="4,0"/>
+        </StackPanel>
+        <StackPanel x:Name="SettingsPage" IsVisible="False" Spacing="18">
+          <Border Classes="panel"><StackPanel Spacing="12"><TextBlock Text="Startup &amp; reconnection" Classes="heading"/><CheckBox x:Name="AlwaysOnCheck" Content="Start at sign-in and reconnect my last hostname" IsCheckedChanged="AlwaysOn_Changed"/><TextBlock Classes="muted" Text="Reconnects when the saved local app is reachable. Project commands run only when you press Run project."/><TextBlock x:Name="BackgroundNote" Classes="muted" Text="Use the tray menu to reopen or quit the app."/><TextBlock Text="Credentials stay in Windows Credential Manager or your Linux desktop keyring." Classes="muted" FontSize="12"/></StackPanel></Border>
+          <Border Classes="panel"><StackPanel Spacing="12"><Grid ColumnDefinitions="*,Auto"><TextBlock Text="Activity" Classes="heading"/><Button Grid.Column="1" Content="Clear view" Click="ClearLog_Click"/></Grid><TextBlock Classes="muted" Text="Project output stays in this window. Application diagnostics exclude sign-in and tunnel credentials."/><TextBox x:Name="LogsBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap" Height="300" FontFamily="monospace" FontSize="12" ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.HorizontalScrollBarVisibility="Auto" AutomationProperties.Name="Project and connection activity"/><TextBlock x:Name="LogPathText" Classes="muted" FontSize="11" TextWrapping="Wrap"/></StackPanel></Border>
+        </StackPanel>
+       </Grid>
+      </ScrollViewer>
+      <Border x:Name="StatusPanel" Grid.Row="2" Background="#E9EBE0" CornerRadius="6" Padding="12" Margin="0,16,0,0"><TextBlock x:Name="StatusText" Classes="muted" Text="Ready. Choose a project or connect a running app."/></Border>
+    </Grid>
+  </Grid>
+</Window>

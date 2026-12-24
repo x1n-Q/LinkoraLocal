@@ -1,6 +1,6 @@
 param(
   [ValidatePattern("^\d+\.\d+\.\d+$")]
-  [string]$Version = "0.1.1",
+  [string]$Version = "0.2.0",
 
   [ValidateScript({ Test-Path -LiteralPath $_ -PathType Leaf })]
   [string]$CloudflaredPath = "C:\Program Files (x86)\cloudflared\cloudflared.exe"
@@ -15,9 +15,9 @@ $publishDirectory = Join-Path $workDirectory "publish"
 $iconPath = Join-Path $workDirectory "Linkora.Local.ico"
 $projectPath = Join-Path $repositoryRoot "src\Linkora.Local\Linkora.Local.csproj"
 $installerScript = Join-Path $repositoryRoot "packaging\LinkoraLocal.iss"
-$installerPath = Join-Path $artifactsDirectory "Linkora-Local-Windows-x64.exe"
+$installerPath = Join-Path $artifactsDirectory "Linkora-Connect-Windows-x64.exe"
 $checksumPath = "$installerPath.sha256"
-$sbomPath = Join-Path $artifactsDirectory "Linkora-Local-Windows-x64.sbom.spdx.json"
+$sbomPath = Join-Path $artifactsDirectory "Linkora-Connect-Windows-x64.sbom.spdx.json"
 
 $resolvedArtifacts = [System.IO.Path]::GetFullPath($artifactsDirectory)
 $resolvedWork = [System.IO.Path]::GetFullPath($workDirectory)
@@ -56,11 +56,14 @@ dotnet publish $projectPath `
   -p:DebugSymbols=false `
   -p:ApplicationIcon=$iconPath `
   -p:Version=$Version `
-  -o $publishDirectory
+  -o $publishDirectory `
+  --artifacts-path (Join-Path $workDirectory "dotnet")
 if ($LASTEXITCODE -ne 0) {
   throw "dotnet publish failed."
 }
 
+Copy-Item LICENSE,PRIVACY.md,THIRD_PARTY_NOTICES.md $publishDirectory
+Copy-Item samples,licenses $publishDirectory -Recurse
 $applicationPath = Join-Path $publishDirectory "Linkora.Local.exe"
 if (-not (Test-Path -LiteralPath $applicationPath -PathType Leaf)) {
   throw "The Windows application executable was not produced."
@@ -134,7 +137,7 @@ $sbom = [ordered]@{
   spdxVersion = "SPDX-2.3"
   dataLicense = "CC0-1.0"
   SPDXID = "SPDXRef-DOCUMENT"
-  name = "Linkora-Local-$Version"
+  name = "Linkora-Connect-$Version"
   documentNamespace = "https://github.com/x1n-Q/LinkoraLocal/releases/tag/v$Version/$namespaceSeed"
   creationInfo = [ordered]@{
     created = $created
@@ -142,7 +145,7 @@ $sbom = [ordered]@{
   }
   packages = @(
     [ordered]@{
-      name = "Linkora Local"
+      name = "Linkora Connect"
       SPDXID = "SPDXRef-Package-LinkoraLocal"
       versionInfo = $Version
       downloadLocation = "https://github.com/x1n-Q/LinkoraLocal"

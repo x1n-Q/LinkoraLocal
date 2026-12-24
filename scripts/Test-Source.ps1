@@ -1,18 +1,23 @@
+param([string]$ArtifactsPath = $env:LINKORA_BUILD_DIR)
 $ErrorActionPreference = "Stop"
 $repositoryRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot ".."))
 $projectPath = Join-Path $repositoryRoot "src\Linkora.Local\Linkora.Local.csproj"
 
-dotnet build $projectPath -c Release -warnaserror
+$runtime = if ($IsWindows) { "win-x64" } else { "linux-x64" }
+$buildArguments = @("build", $projectPath, "-c", "Release", "-r", $runtime, "-warnaserror")
+if ($ArtifactsPath) { $buildArguments += @("--artifacts-path", $ArtifactsPath) }
+dotnet @buildArguments
 if ($LASTEXITCODE -ne 0) {
   throw "Release build failed."
 }
 
 $sourceFiles = Get-ChildItem -Path $repositoryRoot -Recurse -File |
   Where-Object {
-    $_.FullName -notmatch "\\(bin|obj|artifacts|\.git)\\" -and
+    $_.FullName -notmatch "[\\/](bin|obj|artifacts|\.git)[\\/]" -and
     $_.Extension -in @(
       ".cs",
       ".xaml",
+      ".axaml",
       ".ps1",
       ".iss",
       ".json",
